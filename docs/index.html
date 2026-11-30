@@ -1143,7 +1143,9 @@ const M = (() => {
       const rw = (1 - wS) * R[w] + wS * S[s][w], rl = (1 - wS) * R[l] + wS * S[s][l];
       const p = 1 / (1 + Math.pow(10, (rl - rw) / 400));
       if (T.date[k] >= from && Nn[w] >= minN && Nn[l] >= minN) preds.push({ k, p: tnBlend(p, Ms[w] && Ms[l] ? Mk[w] - Mk[l] : null) });
-      const ow = T.pW && T.pW[k], ol = T.pL && T.pL[k];
+      // cuotas del partido: Pinnacle; si faltan (desde ene-2026 casi siempre), Bet365 o la máxima. Validado ene-sep 2026:
+      // log-loss 0,6199 -> 0,6014 y acierto 65,0% -> 66,1% (2025 igual: 0,6152 -> 0,6153)
+      const [ow, ol] = T.pW?.[k] > 1 && T.pL?.[k] > 1 ? [T.pW[k], T.pL[k]] : T.bW?.[k] > 1 && T.bL?.[k] > 1 ? [T.bW[k], T.bL[k]] : [T.mW?.[k], T.mL?.[k]];
       if (ow > 1 && ol > 1) {   // el rating de mercado se acerca a lo que decían las cuotas, no al resultado
         const q = Math.min(Math.max((1 / ow) / (1 / ow + 1 / ol), 0.01), 0.99), e = Math.log(q / (1 - q)) - (Mk[w] - Mk[l]);
         Mk[w] += TN_MK.k * e; Mk[l] -= TN_MK.k * e; Ms[w] = Ms[l] = 1;

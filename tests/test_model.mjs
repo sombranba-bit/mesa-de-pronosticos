@@ -162,6 +162,20 @@ ok(nb === 2 && MB[0].best.odds === 1.9 && MB[1].best.book === 'Codere', `mejor c
   const D = []; for (let i = 0; i < 420; i++) D.push(mk(i, i % 2 ? 0.6 : 0.7, i % 4 !== 0, 1.5));
   const R = P2.compareRules(D), a = R.find(x => x.name.startsWith('Más probable')), b = R.find(x => x.name.startsWith('Con cuota'));
   ok(a.n === 210 && Math.abs(a.roi + 0.25) < 0.01 && !a.ok && b.ok && b.roi === 0.5 && R.length === 15, 'comparador de reglas'); }
+
+// ---- valor también en otras salidas del fútbol (goles, 1X2) ----
+{ const e = { id: 'f1', sport: 'futbol', league: 'SP1', home: 'Betis', away: 'Celta', kickoff: '2026-12-01T20:00:00Z', H: 0.5, D: 0.27, A: 0.23, o25: 0.70,
+    pick: { p: 0.5, code: 'H', label: 'Gana Betis' }, best: { odds: 1.9, book: 'Bet365' }, fair: { H: 2.1, D: 3.5, A: 4.2, O: 1.55, U: 2.6 },
+    esOdds: { H: [1.9, 'Bet365'], O: [1.5, 'Bwin'], U: [2.5, 'Bet365'] }, result: { hg: 2, ag: 1 }, eval: { pick: { hit: true } } };
+  const C = P2.valueCands(e), o = C.find(v => v.pick.code === 'O');
+  ok(C.length === 3 && o.pick.label === 'Más de 2,5 goles' && o.best.odds === 1.5 && o.eval.pick.hit === true && P2.isValueBet(o) && !P2.isValueBet(C[0]), `candidatas de goles (${C.map(v => v.pick.code)})`);
+  const d = P2.dailyPicks([e], '2026-12-01'); ok(d.value.length === 1 && d.value[0].pick.code === 'O', 'valor: elige la salida de goles');
+  const sent = {}; ok(P2.valueAlerts([e], sent, Date.parse('2026-12-01T10:00:00Z')).length === 1, 'aviso temprano de apuesta nueva');
+  sent['f1|O'] = { t: '2026-12-01T09:00:00Z' }; ok(P2.valueAlerts([e], sent, Date.parse('2026-12-01T10:00:00Z')).length === 0, 'no repite el aviso'); }
+// ---- tenis: cuotas guardadas rellenan partidos sin cuotas ----
+{ const T = { players: ['Alcaraz C.', 'Sinner J.'], date: [20787], w: [1], l: [0], pW: [null], pL: [null], bW: [null], mW: [null] };
+  const n = P2.fillTennisOdds(T, [{ sport: 'tenis', home: 'Alcaraz C.', away: 'Sinner J.', kickoff: '2026-12-01T10:00:00Z', fair: { H: 1.8, A: 2.25 } }]);
+  ok(n === 1 && T.pW[0] === 2.25 && T.pL[0] === 1.8, `tenis: cuotas rellenadas al ganador (${T.pW},${T.pL})`); }
 // ---- «Para apostar hoy»: cuota 1,30–1,60 de casa española, margen sobre el mercado (más en baloncesto), sin segunda fila, máx. 3 ----
 { const V = (o) => ({ sport: 'futbol', league: 'SP1', home: 'A', away: 'B', kickoff: '2026-12-01T20:00:00Z', pick: { p: 0.75, code: 'H' }, best: { odds: 1.45, book: 'Bet365' }, fair: { H: 1.45 }, ...o });
   ok(P2.isValueBet(V({})), 'valor: 75% contra 69% del mercado a 1,45');

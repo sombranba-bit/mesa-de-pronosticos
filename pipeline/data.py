@@ -399,13 +399,14 @@ def update_xg(rows):
 
 # ============================== COMPETICIONES EUROPEAS (ClubElo) ==============================
 def update_clubelo():
-    """Ratings de ClubElo y partidos próximos entre clubes de distintos países (Champions, Europa League, Conference)."""
+    """Ratings de ClubElo y partidos próximos entre clubes de distintos países (Champions, Europa League, Conference).
+    Por https: desde mediados de noviembre de 2026 el puerto 80 no responde desde GitHub."""
     try:
         try:
-            ratings = pd.read_csv(io.BytesIO(get(f'http://api.clubelo.com/{TODAY.isoformat()}')))
+            ratings = pd.read_csv(io.BytesIO(get(f'https://api.clubelo.com/{TODAY.isoformat()}')))
         except requests.HTTPError:   # el corte del día a veces aún no está publicado: se usa el de ayer
-            ratings = pd.read_csv(io.BytesIO(get(f'http://api.clubelo.com/{(TODAY - dt.timedelta(days=1)).isoformat()}')))
-        fx = pd.read_csv(io.BytesIO(get('http://api.clubelo.com/Fixtures')))
+            ratings = pd.read_csv(io.BytesIO(get(f'https://api.clubelo.com/{(TODAY - dt.timedelta(days=1)).isoformat()}')))
+        fx = pd.read_csv(io.BytesIO(get('https://api.clubelo.com/Fixtures')))
     except Exception as e:
         warn(f'ClubElo: {e}'); return None
     ratings = ratings.dropna(subset=['Club', 'Elo'])
