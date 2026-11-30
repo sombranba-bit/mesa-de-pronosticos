@@ -605,9 +605,13 @@ function dailyRender() {
         <div class="mc-team">${crest(b.away, b.sport, 'xl')}<span>${esc(b.away)}</span></div></div>
       <div class="mc-foot">Toca para ver todos los mercados ›</div></div>
     ${b.why && b.why.length ? `<div class="whybox"><b>Por qué</b><ul class="why">${b.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`;
+  const V = D.value || [], resV = m => res(m) + (m.gap != null ? ` <span class="chip pos">+${nf(m.gap * 100, 0)} pt sobre el mercado</span>` : '');
+  h += `<h3>${I('coins')}Para apostar hoy</h3><p class="note" style="margin:-8px 0 8px">Cuota de casa española entre 1,30 y 1,60 y la mesa al menos 4 puntos por encima del mercado (6 en baloncesto). Como mucho 3. Regla en prueba desde el ${new Date((PF?.daily?.cartera?.from || '2026-11-30') + 'T12:00:00').toLocaleDateString('es-ES')}: mira la «Cartera de prueba» en Aciertos antes de poner dinero.</p>`
+    + (V.length ? `<div class="pcards">${V.map(m => pcard(m, resV)).join('')}</div>` : `<p class="verdict">Hoy ninguna cumple la regla. Mejor no apostar que forzarlo.</p>`);
+  const resP = m => res(m) + (m.best?.odds && m.best.odds < 1.3 ? ` <span class="chip warn">acierta mucho, pero a ${nf(m.best.odds, 2)} no compensa</span>` : '');
   if (P.length >= 2) {
     const all = P.reduce((x, m) => x * m.pick.p, 1);
-    h += `<h3>Selección recomendada</h3><div class="pcards">${P.map(m => pcard(m, res)).join('')}</div>
+    h += `<h3>Selección recomendada</h3><div class="pcards">${P.map(m => pcard(m, resP)).join('')}</div>
       <div class="stats">${statBox(pct(all, 0), `acertar las ${P.length} juntas`)}${statBox(nf(1 / all, 2), 'cuota justa de la combinada')}</div>`;
   } else h += `<p class="note">Hoy no hay más pronósticos con un ${pct(0.65, 0)} o más para formar una selección.</p>`;
   const MID = D.mid || [];
@@ -724,13 +728,13 @@ function cartBlock(C) {
     </svg><figcaption class="note">Banca día a día · línea discontinua: los ${eur(C.bank)} iniciales. Pasa el ratón por la línea para ver cada día.</figcaption></figure>`;
   }
   return `<section class="block"><h3 class="sect">${I('wallet')}Cartera de prueba</h3>
-    <p class="note">Como si empezaras con ${eur(C.bank)} y apostaras ${eur(C.stake)} fijos a cada pronóstico de la selección diaria, solo con la mejor cuota de casas con licencia en España (Bet365, Bwin, William Hill, Codere…). Sin dinero real.</p>
+    <p class="note">Como si empezaras con ${eur(C.bank)} y apostaras ${eur(C.stake)} fijos a cada «Para apostar hoy» desde el ${C.from ? new Date(C.from + 'T12:00:00').toLocaleDateString('es-ES') : '—'}, a la mejor cuota de casas con licencia en España. La regla está congelada: solo cuentan partidos posteriores, para que no se ajuste a lo ya visto. Sin dinero real.</p>
     <div class="sug ${st[0]}"><b>${st[1]}</b><span>${st[2]}</span>
       <div class="meter" role="progressbar" aria-label="Apuestas para decidir" aria-valuemin="0" aria-valuemax="${C.need}" aria-valuenow="${Math.min(C.n, C.need)}"><i style="width:${(Math.min(1, C.n / C.need) * 100).toFixed(1)}%"></i></div><small>${C.n} de ${C.need} apuestas</small></div>
     <div class="stats">${statBox(eur(C.final), `banca ahora · empezó con ${eur(C.bank)}`)}${statBox(sgn(C.roi), `rendimiento · ${C.n} apuestas`)}${statBox(C.n ? pct(C.hits / C.n, 0) : '—', `aciertos · esperaba ${C.pAvg != null ? pct(C.pAvg, 0) : '—'}`)}${statBox(C.maxDD ? '−' + pct(C.maxDD, 0) : '0%', 'peor bajada desde un máximo')}</div>
     ${chart}
     <ul class="checks">${(C.checks || []).map(c => `<li class="${c.ok ? 'pos' : 'neg'}">${I(c.ok ? 'check' : 'alert')}<span>${lab[c.k]}</span><b>${val(c)}</b><span class="sr">${c.ok ? 'cumple' : 'no cumple'}</span></li>`).join('')}</ul>
-    <p class="note">Se para si con ${C.need} apuestas pierde más de un 3 % o coge cuotas más de un 1 % peores que el mercado.</p></section>`;
+    <p class="note">Se para si con ${C.need} apuestas pierde más de un 3 % o coge cuotas más de un 1 % peores que el mercado.${C.past && C.past.n ? ` Referencia (no cuenta): la misma regla aplicada a partidos anteriores daba ${C.past.n} apuestas, ${pct(C.past.hits / C.past.n, 0)} de aciertos y ${sgn(C.past.roi)} de rendimiento.` : ''}</p></section>`;
 }
 // ¿Quién predice mejor, la mesa o las casas? Por deporte, con la misma selección del mismo partido
 function vsBlock(V) {

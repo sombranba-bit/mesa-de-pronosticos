@@ -109,6 +109,13 @@ def es_best(get):
         c = [(p, b) for b, pre in ES_COLS.items() if (p := get(pre + suf)) and p > 1]
         if c:
             out[code] = list(max(c))
+    fair = {}   # Pinnacle sin margen: la referencia de mercado para decidir si hay valor
+    for codes, cols in ((('H', 'D', 'A'), ('PSH', 'PSD', 'PSA')), (('O', 'U'), ('P>2.5', 'P<2.5'))):
+        v = [get(c) for c in cols]
+        if all(x and x > 1 for x in v):
+            t = sum(1 / x for x in v); fair.update({k: round(x * t, 3) for k, x in zip(codes, v)})
+    if fair and out:
+        out['fair'] = fair
     return out
 
 

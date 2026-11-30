@@ -161,14 +161,25 @@ ok(nb === 2 && MB[0].best.odds === 1.9 && MB[1].best.book === 'Codere', `mejor c
 { const mk = (i, p, hit, odds) => ({ sport: 'tenis', kickoff: new Date(Date.UTC(2026, 9, 1) + i * 36e5).toISOString(), pick: { p, code: 'H' }, best: { odds }, eval: { pick: { hit } } });
   const D = []; for (let i = 0; i < 420; i++) D.push(mk(i, i % 2 ? 0.6 : 0.7, i % 4 !== 0, 1.5));
   const R = P2.compareRules(D), a = R.find(x => x.name.startsWith('Más probable')), b = R.find(x => x.name.startsWith('Con cuota'));
-  ok(a.n === 210 && Math.abs(a.roi + 0.25) < 0.01 && !a.ok && b.ok && b.roi === 0.5 && R.length === 14, 'comparador de reglas'); }
+  ok(a.n === 210 && Math.abs(a.roi + 0.25) < 0.01 && !a.ok && b.ok && b.roi === 0.5 && R.length === 15, 'comparador de reglas'); }
+// ---- «Para apostar hoy»: cuota 1,30–1,60 de casa española, margen sobre el mercado (más en baloncesto), sin segunda fila, máx. 3 ----
+{ const V = (o) => ({ sport: 'futbol', league: 'SP1', home: 'A', away: 'B', kickoff: '2026-12-01T20:00:00Z', pick: { p: 0.75, code: 'H' }, best: { odds: 1.45, book: 'Bet365' }, fair: { H: 1.45 }, ...o });
+  ok(P2.isValueBet(V({})), 'valor: 75% contra 69% del mercado a 1,45');
+  ok(!P2.isValueBet(V({ best: { odds: 1.2, book: 'Bet365' }, fair: { H: 1.5 } })), 'valor: cuota baja no compensa');
+  ok(!P2.isValueBet(V({ best: { odds: 1.45, book: '1xBet' } })), 'valor: casa sin licencia española');
+  ok(!P2.isValueBet(V({ league: 'E2' })), 'valor: fuera ligas de segunda fila');
+  ok(!P2.isValueBet(V({ sport: 'nba', pick: { p: 0.73, code: 'H' } })) && P2.isValueBet(V({ sport: 'nba', pick: { p: 0.76, code: 'H' } })), 'valor: baloncesto pide 6 puntos');
+  ok(!P2.isValueBet(V({ fair: undefined, cons: undefined })), 'valor: sin precio de mercado no se apuesta');
+  const L = [0.7, 0.72, 0.74, 0.76, 0.78].map((p, i) => V({ id: 'x' + i, home: 'H' + i, pick: { p, code: 'H' } }));
+  const d = P2.dailyPicks(L, '2026-12-01');
+  ok(d.value.length === 3 && d.value[0].pick.p === 0.78, `valor: como mucho 3, los de más margen (${d.value.map(e => e.pick.p)})`); }
 ok(P2.keepBest({ pick: { code: 'H' } }, { pick: { code: 'H' }, best: { odds: 1.5, book: 'Bet365' }, fair: { H: 1.6 } }).best?.odds === 1.5, 'conserva la mejor cuota vista si la pasada nueva no trae el partido');
 ok(!P2.keepBest({ pick: { code: 'H' } }, { pick: { code: 'H' }, best: { odds: 1.5, book: '1xBet' } }).best, 'no conserva cuotas de casas sin licencia en España');
 // ---- solo casas españolas: fuera 1xBet/Pinnacle; en fútbol se completa con football-data ----
 { const L = [{ sport: 'futbol', home: 'Betis', away: 'Celta', kickoff: '2026-11-29T20:00:00Z', pick: { code: 'H' }, best: { odds: 2.3, book: '1xBet' } },
              { sport: 'nba', home: 'A', away: 'B', kickoff: '2026-11-29T20:00:00Z', pick: { code: 'H' }, best: { odds: 1.9, book: 'Unibet (SE)' } }];
-  const n = P2.spanishBest(L, { '2026-11-29|Betis|Celta': { H: [2.1, 'Bwin'] } });
-  ok(n === 1 && L[0].best.odds === 2.1 && L[0].best.book === 'Bwin' && L[0].bestAny.book === '1xBet' && L[1].best.odds === 1.9, `casas españolas (${JSON.stringify(L)})`); }
+  const n = P2.spanishBest(L, { '2026-11-29|Betis|Celta': { H: [2.1, 'Bwin'], fair: { H: 2.2, D: 3.4, A: 3.5 } } });
+  ok(n === 1 && L[0].best.odds === 2.1 && L[0].best.book === 'Bwin' && L[0].bestAny.book === '1xBet' && L[1].best.odds === 1.9 && L[0].fair.H === 2.2, `casas españolas (${JSON.stringify(L)})`); }
 // ---- cartera de prueba: 2 € planos, banca y criterio de seguir o parar ----
 { const mk = (i, hit, odds, fair) => ({ kickoff: new Date(Date.UTC(2026, 9, 1) + i * 864e5).toISOString(), pick: { p: 0.6, code: 'H' }, best: odds ? { odds } : null, fair: { H: fair }, eval: { pick: { hit } } });
   const C = P2.cartera([mk(0, true, 2, 1.9), mk(1, false, 2, 1.9), mk(2, true, null, 1.9)]);

@@ -273,10 +273,24 @@ export const SEL_MIN = 0.65, SEL_MAX = 5, SIM_N = 300;
 // «Con cuota»: pronósticos entre el 55% y el 69% (cuota justa de 1,45 a 1,82), para quien prefiere cuotas más altas.
 // En la validación (fútbol 2024-26) rinden parecido a los muy probables: más premio por acierto, más fallos.
 export const ODDS_PMIN = 0.55, ODDS_PMAX = 0.69;
+// Apuestas del día (regla CONGELADA el 30-11-2026: no tocar los números; si no funciona, regla nueva y cuenta desde cero):
+// cuota de casa española entre 1,30 y 1,60, la mesa al menos 4 puntos por encima del mercado sin margen (6 en baloncesto,
+// donde el mercado suele tener razón cuando discrepan), sin ligas de segunda fila, como mucho 3 al día, una por partido.
+export const VALUE = { from: '2026-11-30', min: 1.30, max: 1.60, edge: 0.04, edgeBk: 0.06, perDay: 3 };
+export const SECOND_TIER = ['E2', 'E3', 'EC', 'SC2', 'SC3', 'SP2', 'E1', 'I2', 'D2', 'F2', 'SC1'];
+export function valueGap(e) {   // puntos de probabilidad que la mesa ve por encima del mercado sin margen (null si no hay mercado)
+  const f = mkt(e); return f > 1 ? e.pick.p - 1 / f : null;
+}
+export function isValueBet(e) {
+  const o = e.best?.odds, g = valueGap(e);
+  return o >= VALUE.min && o <= VALUE.max && esBook(e.best.book) && g != null && g >= (SPORT_G(e) === 'baloncesto' ? VALUE.edgeBk : VALUE.edge)
+    && e.pick.p * o > 1 && !(e.sport === 'futbol' && SECOND_TIER.includes(e.league));
+}
 export function dailyPicks(entries, day) {
   const d = entries.filter(e => slateDay(Date.parse(e.kickoff)) === day).sort((a, b) => b.pick.p - a.pick.p);
   const mid = d.filter(e => e.pick.p >= ODDS_PMIN && e.pick.p <= ODDS_PMAX).slice(0, SEL_MAX);
-  return d.length ? { day, bet: d[0], picks: d.filter(e => e.pick.p >= SEL_MIN).slice(0, SEL_MAX), mid, combos: combos(d) } : null;
+  const value = d.filter(isValueBet).sort((a, b) => valueGap(b) - valueGap(a)).slice(0, VALUE.perDay);
+  return d.length ? { day, bet: d[0], picks: d.filter(e => e.pick.p >= SEL_MIN).slice(0, SEL_MAX), mid, value, combos: combos(d) } : null;
 }
 // Combinadas de la jornada (máximo 3 partidos distintos):
 // · segura: los pronósticos más probables (65% o más);
@@ -307,7 +321,7 @@ export function performance(hist) {
   }
   for (const s of Object.values(sports)) s.preds = s.preds.slice(-3000);
   const recent = done.slice(-40).reverse().map(e => ({ date: madridDate(Date.parse(e.kickoff)), sport: e.sport, home: e.home, away: e.away, label: e.pick.label, p: e.pick.p, hit: e.eval.pick.hit, score: e.scoreText }));
-  const all = Object.values(hist), daily = { bet: { n: 0, hits: 0 }, picks: { n: 0, hits: 0 }, full: { n: 0, hits: 0 }, recent: [] }, cart = [];
+  const all = Object.values(hist), daily = { bet: { n: 0, hits: 0 }, picks: { n: 0, hits: 0 }, full: { n: 0, hits: 0 }, recent: [] }, cart = [], cartPast = [];
   // Simulación sin dinero: 1 unidad a cada pronóstico de la selección (y a la apuesta del día), cobrada a la mejor cuota vista antes del partido
   const simNew = () => ({ n: 0, hits: 0, pSum: 0, withOdds: 0, profit: 0, clvSum: 0, clvN: 0, clvcSum: 0, clvcN: 0 }), sim = { bet: simNew(), picks: simNew(), mid: simNew(), safe: simNew(), all65: simNew() };
   const byId = Object.fromEntries(Object.values(hist).map(e => [e.id, e]));
@@ -326,7 +340,8 @@ export function performance(hist) {
     const sel = dailyPicks(all, day);
     if (sel.bet.eval) { daily.bet.n++; daily.bet.hits += sel.bet.eval.pick.hit; simAdd(sim.bet, sel.bet);
       daily.recent.unshift({ date: day, home: sel.bet.home, away: sel.bet.away, label: sel.bet.pick.label, p: sel.bet.pick.p, hit: sel.bet.eval.pick.hit }); }
-    for (const e of sel.picks) if (e.eval) { daily.picks.n++; daily.picks.hits += e.eval.pick.hit; simAdd(sim.picks, e); cart.push(e); }
+    for (const e of sel.picks) if (e.eval) { daily.picks.n++; daily.picks.hits += e.eval.pick.hit; simAdd(sim.picks, e); }
+    for (const e of sel.value) if (e.eval) (day >= VALUE.from ? cart : cartPast).push(e);
     comboAdd(sim.safe, sel.combos.safe);
     for (const e of sel.mid || []) if (e.eval) simAdd(sim.mid, e);
     if (sel.picks.length >= 2 && sel.picks.every(e => e.eval)) { daily.full.n++; daily.full.hits += sel.picks.every(e => e.eval.pick.hit); }
@@ -335,7 +350,7 @@ export function performance(hist) {
   daily.recent = daily.recent.slice(0, 30);
   for (const o of Object.values(sim)) Object.assign(o, { pAvg: o.n ? o.pSum / o.n : null, roi: o.withOdds ? o.profit / o.withOdds : null, clv: o.clvN ? o.clvSum / o.clvN : null, clvClose: o.clvcN ? o.clvcSum / o.clvcN : null });
   // listo para apostar con dinero: lo decide la cartera de prueba (300 apuestas con cuota española, rendimiento ≥ 0, CLV > 0, aciertos a la altura)
-  daily.cartera = cartera(cart);
+  daily.cartera = { ...cartera(cart), from: VALUE.from, rule: VALUE, past: (({ series, checks, ...r }) => r)(cartera(cartPast)) };   // past: la misma regla antes de congelarla (solo referencia)
   sim.ready = { need: SIM_N, have: daily.cartera.n, ok: daily.cartera.state === 'go' };
   daily.sim = sim;
   daily.vsMarket = marketVs(done);
@@ -410,7 +425,7 @@ export function closingFor(e, C) {
   if (p2) ['O', 'U'].forEach((k, i) => out[k] = +(1 / p2[i]).toFixed(3));
   return Object.keys(out).length ? out : null;
 }
-// Cartera de prueba: banca de 100 €, 2 € planos a cada pronóstico de la selección con cuota de casa española, por fecha.
+// Cartera de prueba: banca de 100 €, 2 € planos a cada «apuesta del día» (regla VALUE) desde que se congeló, por fecha.
 // Luz verde con 300 apuestas, rendimiento ≥ 0, CLV > 0 y aciertos a menos de 3 puntos de lo esperado; parar si con 300 pierde más del 3 % o el CLV es < −1 %
 export const CART = { bank: 100, stake: 2, need: SIM_N };
 export function cartera(L) {
@@ -439,8 +454,10 @@ export function spanishBest(list, ES = {}) {
   let n = 0;
   for (const e of list) {
     if (e.best && !esBook(e.best.book)) { e.bestAny ??= e.best; delete e.best; }   // se guarda aparte: no se puede coger desde España
-    if (e.best || e.sport !== 'futbol' || !e.pick) continue;
+    if (e.sport !== 'futbol' || !e.pick) continue;
     const t = Date.parse(e.kickoff), r = [0, -864e5, 864e5].map(d => ES[`${new Date(t + d).toISOString().slice(0, 10)}|${e.home}|${e.away}`]).find(Boolean);
+    if (r?.fair) e.fair = { ...r.fair, ...e.fair };   // Pinnacle de football-data: referencia de mercado si The Odds API no la trajo
+    if (e.best) continue;
     const b = r?.[e.pick.code];
     if (b) { e.best = { odds: b[0], book: b[1], src: 'fd' }; n++; }
   }
@@ -538,6 +555,12 @@ export function digest(matches, perf, day, cfg = {}, sel = null) {
         + sel.picks.slice().sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)).map((e, k) => `${N[k] || '▫️'} ${head(e)}\n<b>${html(e.home)} – ${html(e.away)}</b>\n${pickLine(e)}`).join('\n\n'));
     }
   }
+  if (sel && sel.day === day) {
+    const V = sel.value || [];
+    S.push(`${SEP}\n💶 <b>PARA APOSTAR HOY</b> <i>(cuota 1,30–1,60 y la mesa por encima del mercado · en prueba, sin dinero)</i>\n\n`
+      + (V.length ? V.slice().sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)).map(e => `${head(e)}\n<b>${html(e.home)} – ${html(e.away)}</b>\n${pickLine(e)} · mercado ${pc(e.pick.p - valueGap(e))}`).join('\n\n')
+        : 'Hoy ninguna cumple la regla. Mejor no apostar que forzarlo.'));
+  }
   if (!cfg.corto && sel && sel.day === day && sel.mid?.length) {   // corto = el resumen de la mañana: solo lo esencial; /hoy lo da todo
     const L = sel.mid.filter(e => Date.parse(e.kickoff) > NOW).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
     if (L.length) S.push(`${SEP}\n🎯 <b>CON CUOTA</b> <i>(cuota justa de 1,45 a 1,82: más premio, más riesgo)</i>\n\n` + L.map(e => `${head(e)}\n<b>${html(e.home)} – ${html(e.away)}</b>\n${pickLine(e)}`).join('\n\n'));
@@ -623,7 +646,8 @@ const RULES = [['Más probable (65% o más)', e => e.pick.p >= SEL_MIN], ['Con c
   ['Valor frente a la media de casas (2% o más)', e => e.cons?.[e.pick.code] > 1 && e.best.odds / Math.max(1 / e.pick.p, e.cons[e.pick.code]) - 1 >= 0.02],
   ['Cuota 1,50 o más y 60% o más', e => e.best.odds >= 1.5 && e.pick.p >= 0.6],
   ['Fútbol: goles y ambos marcan', e => e.sport === 'futbol' && ['O', 'U', 'BY', 'BN'].includes(e.pick.code)],
-  ['Fútbol: ligas de segunda fila', e => e.sport === 'futbol' && ['E2', 'E3', 'EC', 'SC2', 'SC3', 'SP2', 'E1', 'I2', 'D2', 'F2', 'SC1'].includes(e.league)]];
+  ['Fútbol: ligas de segunda fila', e => e.sport === 'futbol' && SECOND_TIER.includes(e.league)],
+  ['Para apostar hoy (1,30–1,60 y margen sobre el mercado)', isValueBet]];
 export function compareRules(done) {
   const W = done.filter(e => e.best?.odds > 1 && e.eval?.pick), roi = L => L.length ? L.reduce((s, e) => s + (e.eval.pick.hit ? e.best.odds - 1 : -1), 0) / L.length : null;
   return RULES.map(([name, f]) => {
@@ -926,9 +950,9 @@ async function main() {
   const withHit = e => e.eval ? { ...e, hit: e.eval.pick.hit } : e;
   const byIdAll = Object.fromEntries(Object.values(hist).map(e => [e.id, e]));
   const comboOut = c => c && { ...c, legs: c.ids.map(id => withHit(byIdAll[id])) };
-  const daily = sel && { day: sel.day, bet: withHit(sel.bet), picks: sel.picks.map(withHit), mid: (sel.mid || []).map(withHit), combos: { safe: comboOut(sel.combos.safe) } };
+  const daily = sel && { day: sel.day, bet: withHit(sel.bet), picks: sel.picks.map(withHit), mid: (sel.mid || []).map(withHit), value: sel.value.map(e => ({ ...withHit(e), gap: valueGap(e) })), combos: { safe: comboOut(sel.combos.safe) } };
   const lite = m => m && (({ mx, ...rest }) => rest)(m);   // los cientos de mercados de medición no hacen falta en la web
-  const dl = daily && { ...daily, bet: lite(daily.bet), picks: daily.picks.map(lite), mid: daily.mid.map(lite), combos: { safe: daily.combos.safe && { ...daily.combos.safe, legs: daily.combos.safe.legs.map(lite) } } };
+  const dl = daily && { ...daily, bet: lite(daily.bet), picks: daily.picks.map(lite), mid: daily.mid.map(lite), value: daily.value.map(lite), combos: { safe: daily.combos.safe && { ...daily.combos.safe, legs: daily.combos.safe.legs.map(lite) } } };
   write(path.join(DATA, 'predictions.json'), { generated: new Date(NOW).toISOString(), daily: dl, matches: matches.filter(m => Date.parse(m.kickoff) > NOW - 3 * 3600e3).map(lite) });
   console.log(`pronósticos: ${matches.length} partidos · con mejor cuota: ${nBest} · evaluados ahora: ${evaluated} · historial: ${Object.keys(hist).length}`);
   // resumen diario por Telegram, a partir de la hora configurada (8:00 por defecto, hora de Madrid)
