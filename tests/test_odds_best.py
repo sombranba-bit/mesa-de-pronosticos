@@ -10,7 +10,7 @@ ev = {'home_team': 'Real Madrid', 'away_team': 'Barcelona', 'commence_time': '20
       'bookmakers': [bk('Pinnacle', 2.10, 3.6, 3.4, 1.70, 2.20), bk('Codere', 2.05, 3.5, 3.3, 1.72, 2.10), bk('Winamax', 2.15, 3.4, 3.5, 1.68, 2.15), bk('Raro', 4.00, 3.5, 3.3, 1.6, 2.1)]}
 best = O.analyse(ev)[3]
 assert best['H'][:2] == [2.15, 'Winamax'], best   # 4,00 es anómala
-assert best['O'][:2] == [1.72, 'Codere'] and best['U'][:2] == [2.20, 'Pinnacle'] and best['D'][0] == 3.6, best
+assert best['O'][:2] == [1.72, 'Codere'] and best['U'][:2] == [2.15, 'Winamax'] and best['D'][:2] == [3.5, 'Codere'], best   # Pinnacle no opera en España: no cuenta como mejor cuota
 print('ok mejor cuota')
 c = best['cons']   # media sin margen de las 4 casas: suma 1 y queda entre la más alta y la más baja
 assert abs(sum(1 / c[k] for k in 'HDA') - 1) < 0.01 and abs(1 / c['O'] + 1 / c['U'] - 1) < 0.01 and 2.0 < c['H'] < 2.6, c
@@ -56,6 +56,6 @@ O.requests.get = lambda url, **kw: R2(fx if url.endswith('/fixtures') else od)
 out2, st2 = {'best': []}, {}
 assert O.papi_tennis(out2, st2) == 1, out2
 b = out2['best'][0]
-assert b['home'] == 'Jannik Sinner' and b['A'][:2] == [2.2, 'Bet365'] and b['H'][:2] == [1.8, 'Pinnacle'] and 1.8 < b['fair']['H'] < 1.9 and st2['papi'], b
+assert b['home'] == 'Jannik Sinner' and b['A'][:2] == [2.2, 'Bet365'] and b['H'][:2] == [1.75, 'Bet365'] and 1.8 < b['fair']['H'] < 1.9 and st2['papi'], b
 assert O.papi_tennis(out2, st2) == 0   # ya tiene cuota: no se vuelve a pedir
 print('ok OddsPapi tenis')

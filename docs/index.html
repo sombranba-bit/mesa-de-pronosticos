@@ -152,7 +152,7 @@ select, input[type=text], input[type=number], input[type=date] { font: 15px var(
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 @media (min-width: 980px) { .grid2 { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
 .heat td { padding: 3px 2px; font-size: 11.5px; }
-.tablewrap { overflow-x: auto; }
+.tablewrap { overflow-x: auto; position: relative; }   /* contiene los textos .sr (absolutos): si no, ensanchan la página en el móvil */
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 6px 8px; border-bottom: 1px solid var(--soft); white-space: nowrap; }
@@ -374,6 +374,12 @@ h3.sect:has(> .i)::before { display: none; }
 .empty-ico { color: var(--muted); } .empty-ico .i { width: 44px; height: 44px; }
 .linkbtn .i { width: 16px; height: 16px; }
 .sug b .i { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.cart-chart { margin: 14px 0 6px; } .cart-chart svg { display: block; width: 100%; height: 150px; }
+.dislist { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+.checks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--tint); font-size: 14px; }
+.checks li > span:not(.sr) { flex: 1; } .checks li b { font-variant-numeric: tabular-nums; }
+.checks li .i { width: 16px; height: 16px; flex: none; } .checks li.pos .i { color: var(--pos); } .checks li.neg .i { color: var(--neg); }
 
 /* ===================== ANIMACIONES ===================== */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -2133,11 +2139,58 @@ function blendBlock(B, L, S) {
   if (!B || !Object.keys(B).length) return '';
   const lgTxt = !L ? '' : L.on ? `Corrección por liga o torneo: <b>activa</b> en ${Object.keys(L.off).length} competiciones (mejora ${nf(L.gain, 4)} en las semanas recientes).` : `Corrección por liga o torneo: <b>no activa</b> (${L.note || 'sin mejora'}${L.gain != null ? `, cambio ${nf(L.gain, 4)}` : ''}). Se vuelve a probar cada semana.`;
   const N = { futbol: 'Fútbol', baloncesto: 'Baloncesto', tenis: 'Tenis' }, f = x => x == null ? '—' : x.toFixed(3).replace('.', ',');
-  return `<section class="block"><h3 class="sect">${I('scale')}Modelo contra el mercado</h3>
+  return `<section class="block"><h3 class="sect">${I('scale')}Mezcla con el mercado</h3>
     <p class="note">Error medio (log-loss, cuanto más bajo mejor) del pronóstico principal en los partidos con cuota del mercado (Pinnacle sin margen o, si no la ofrece, la mediana de todas las casas), últimos 120 días. Si mezclar el modelo con el mercado acierta mejor en las semanas más recientes, se usa la mezcla; el peso dice cuánto cuenta el modelo.</p>
     <div class="tablewrap" tabindex="0"><table><thead><tr><th>Deporte</th><th class="num">Partidos</th><th class="num">Modelo</th><th class="num">Mercado</th><th class="num">Mezcla</th><th class="num">Peso del modelo</th></tr></thead><tbody>
     ${Object.entries(B).map(([k, b]) => `<tr><td>${N[k] || esc(k)}</td><td class="num">${b.n}</td><td class="num">${f(b.modelo)}</td><td class="num">${f(b.mercado)}</td><td class="num">${f(b.mezcla)}</td><td class="num">${b.w === 1 ? `<span class="note">${esc(b.note || 'solo modelo')}</span>` : pct(b.w, 0)}</td></tr>`).join('')}
     </tbody></table></div>${lgTxt ? `<p class="note">${lgTxt}</p>` : ''}${S ? `<p class="note">Segundo modelo (aprende de todo lo guardado: deporte, tipo de mercado y cuota): <b>${S.on ? 'activo' : 'no activo'}</b>${S.modelo != null ? ` · error en las semanas recientes ${nf(S.modelo, 3)} solo el modelo, ${nf(S.apilado, 3)} con el segundo` : ''}${S.on ? '' : ` (${S.note || 'sin mejora'}). Se vuelve a probar cada semana.`}</p>` : ''}</section>`;
+}
+// Cartera de prueba: 100 € y 2 € planos a la selección diaria, solo con cuotas de casas españolas; dice si seguir, empezar o parar
+function cartBlock(C) {
+  if (!C) return '';
+  const sgn = x => x == null ? '—' : (x >= 0 ? '+' : '−') + pct(Math.abs(x), 1), eur = x => nf(x, 2) + ' €';
+  const st = { go: ['pos', I('check') + 'Justificado empezar con poco dinero', 'Cumple todo. Empieza con una banca que puedas perder entera y la misma apuesta plana.'],
+    stop: ['neg', I('alert') + 'Parar y revisar', `Con ${C.n} apuestas pierde dinero o coge peores cuotas que el mercado. Con dinero real perderías.`],
+    test: ['warn', 'Seguir en prueba, sin dinero', `Faltan datos o algún requisito no se cumple (${C.n} de ${C.need} apuestas).`] }[C.state];
+  const lab = { n: `${C.need} apuestas con cuota de casa española`, roi: 'Rendimiento de 0 % o más', clv: 'Coge mejor cuota que la justa del mercado (CLV positivo)', hits: 'Aciertos a menos de 3 puntos de lo que esperaba el modelo' };
+  const val = c => c.k === 'n' ? `${c.v}` : c.v == null ? '—' : c.k === 'hits' ? `${c.v >= 0 ? '+' : '−'}${nf(Math.abs(c.v) * 100, 1)} pt` : sgn(c.v);
+  const pts = C.series || [];
+  let chart = '';
+  if (pts.length > 1) {
+    const W = 600, H = 150, P = 6, ys = pts.map(p => p[1]).concat(C.bank), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+    const x = i => P + i * (W - 2 * P) / (pts.length - 1), y = v => P + (hi - v) * (H - 2 * P) / span, col = C.final >= C.bank ? 'var(--pos)' : 'var(--neg)';
+    chart = `<figure class="cart-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Evolución de la banca: de ${eur(C.bank)} a ${eur(C.final)}">
+      <line x1="0" x2="${W}" y1="${y(C.bank).toFixed(1)}" y2="${y(C.bank).toFixed(1)}" stroke="var(--line-strong)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+      <polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map((p, i) => `${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"/>
+      ${pts.map((p, i) => `<rect x="${(x(i) - (W - 2 * P) / pts.length / 2).toFixed(1)}" y="0" width="${((W - 2 * P) / pts.length).toFixed(1)}" height="${H}" fill="transparent"><title>${esc(p[0])}: ${eur(p[1])}</title></rect>`).join('')}
+    </svg><figcaption class="note">Banca día a día · línea discontinua: los ${eur(C.bank)} iniciales. Pasa el ratón por la línea para ver cada día.</figcaption></figure>`;
+  }
+  return `<section class="block"><h3 class="sect">${I('wallet')}Cartera de prueba</h3>
+    <p class="note">Como si empezaras con ${eur(C.bank)} y apostaras ${eur(C.stake)} fijos a cada pronóstico de la selección diaria, solo con la mejor cuota de casas con licencia en España (Bet365, Bwin, William Hill, Codere…). Sin dinero real.</p>
+    <div class="sug ${st[0]}"><b>${st[1]}</b><span>${st[2]}</span>
+      <div class="meter" role="progressbar" aria-label="Apuestas para decidir" aria-valuemin="0" aria-valuemax="${C.need}" aria-valuenow="${Math.min(C.n, C.need)}"><i style="width:${(Math.min(1, C.n / C.need) * 100).toFixed(1)}%"></i></div><small>${C.n} de ${C.need} apuestas</small></div>
+    <div class="stats">${statBox(eur(C.final), `banca ahora · empezó con ${eur(C.bank)}`)}${statBox(sgn(C.roi), `rendimiento · ${C.n} apuestas`)}${statBox(C.n ? pct(C.hits / C.n, 0) : '—', `aciertos · esperaba ${C.pAvg != null ? pct(C.pAvg, 0) : '—'}`)}${statBox(C.maxDD ? '−' + pct(C.maxDD, 0) : '0%', 'peor bajada desde un máximo')}</div>
+    ${chart}
+    <ul class="checks">${(C.checks || []).map(c => `<li class="${c.ok ? 'pos' : 'neg'}">${I(c.ok ? 'check' : 'alert')}<span>${lab[c.k]}</span><b>${val(c)}</b><span class="sr">${c.ok ? 'cumple' : 'no cumple'}</span></li>`).join('')}</ul>
+    <p class="note">Se para si con ${C.need} apuestas pierde más de un 3 % o coge cuotas más de un 1 % peores que el mercado.</p></section>`;
+}
+// ¿Quién predice mejor, la mesa o las casas? Por deporte, con la misma selección del mismo partido
+function vsBlock(V) {
+  if (!V || !Object.keys(V).length) return '';
+  const N = { futbol: 'Fútbol', baloncesto: 'Baloncesto', tenis: 'Tenis' };
+  const row = ([k, v]) => {
+    const d = v.mercado - v.modelo, who = Math.abs(d) < 0.005 ? ['warn', 'Empate'] : d > 0 ? ['pos', 'Mejor la mesa'] : ['neg', 'Mejor el mercado'];
+    return `<tr><td>${N[k] || esc(k)}</td><td class="num">${v.n}</td><td class="num">${pct(v.hits, 0)}</td><td class="num">${pct(v.pAvg, 0)}</td><td class="num">${pct(v.qAvg, 0)}</td>
+      <td class="num">${nf(v.modelo, 3)}</td><td class="num">${nf(v.mercado, 3)}</td><td><span class="chip ${who[0]}">${who[1]}</span></td>
+</tr>`;
+  };
+  const disTxt = ([k, v]) => { if (!v.dis) return ''; const w = Math.abs(v.dis.hits - v.dis.pAvg) < Math.abs(v.dis.hits - v.dis.qAvg) ? 'la mesa' : 'el mercado';
+    return `<li><b>${N[k] || esc(k)}:</b> ${v.dis.n} veces · acertó ${pct(v.dis.hits, 0)} · la mesa decía ${pct(v.dis.pAvg, 0)} y el mercado ${pct(v.dis.qAvg, 0)} → tenía más razón <b>${w}</b></li>`; };
+  return `<section class="block"><h3 class="sect">${I('target')}¿Quién predice mejor?</h3>
+    <p class="note">Mismo partido y misma selección: lo que dijo la mesa contra lo que decían las casas sin su margen (Pinnacle o, si no, la media). «Error» es el log-loss: cuanto más bajo, mejor predice. Debajo, los partidos en que la mesa y las casas no estaban de acuerdo: ahí se ve quién tenía razón.</p>
+    <div class="tablewrap" tabindex="0"><table><thead><tr><th>Deporte</th><th class="num">Partidos</th><th class="num">Aciertos</th><th class="num">Decía la mesa</th><th class="num">Decía el mercado</th><th class="num">Error mesa</th><th class="num">Error mercado</th><th>Quién predice mejor</th></tr></thead><tbody>
+    ${Object.entries(V).map(row).join('')}</tbody></table></div>
+    <h4 class="sub4">${I('trend')}Cuando la mesa ve 5 puntos o más que las casas</h4><ul class="dislist">${Object.entries(V).map(disTxt).join('')}</ul></section>`;
 }
 function simBlock(S) {
   if (!S) return '';
@@ -2146,10 +2199,10 @@ function simBlock(S) {
   const prog = Math.min(1, P.withOdds / S.ready.need);
   const verdict = S.ready.ok ? ['pos', I('check') + 'Lista para apostar con dinero (en la fase de prueba de «Mis apuestas»)']
     : P.withOdds < S.ready.need ? ['warn', `Aún no: faltan ${S.ready.need - P.withOdds} pronósticos con cuota para fiarse`]
-    : ['neg', 'Aún no: con 100 o más pronósticos, el rendimiento o los aciertos no están a la altura'];
+    : ['neg', 'Aún no: la cartera de prueba no cumple todos los requisitos'];
   return `<section class="block"><h3 class="sect">${I('flask')}Simulación antes de apostar</h3>
-    <p class="note">Como si hubieras apostado 1 unidad a cada pronóstico de la selección diaria, cobrado a la mejor cuota encontrada antes del partido. Sin dinero real: sirve para saber si fiarse del modelo.</p>
-    <div class="sug ${verdict[0]}"><b>${verdict[1]}</b><span>Hace falta: ${S.ready.need} pronósticos con cuota, rendimiento de 0% o más y aciertos como mínimo a 3 puntos de lo que esperaba el modelo.</span>
+    <p class="note">Como si hubieras apostado 1 unidad a cada pronóstico de la selección diaria, cobrado a la mejor cuota de casas españolas antes del partido. Sin dinero real: sirve para saber si fiarse del modelo.</p>
+    <div class="sug ${verdict[0]}"><b>${verdict[1]}</b><span>Lo decide la «Cartera de prueba» de arriba: ${S.ready.need} apuestas con cuota de casa española, rendimiento de 0 % o más, CLV positivo y aciertos a la altura.</span>
       <div class="meter" role="progressbar" aria-label="Pronósticos con cuota para fiarse" aria-valuemin="0" aria-valuemax="${S.ready.need}" aria-valuenow="${P.withOdds}"><i style="width:${(prog * 100).toFixed(1)}%"></i></div><small>${P.withOdds} de ${S.ready.need} pronósticos con cuota</small></div>
     <div class="stats">${statBox(rate(P), `aciertos de la selección · ${P.hits} de ${P.n}`)}${statBox(exp(P), 'lo que esperaba el modelo')}${statBox(P.roi == null ? '—' : sgn(P.roi), `rendimiento a la mejor cuota · ${P.withOdds} con cuota`)}${statBox(P.withOdds ? (P.profit >= 0 ? '+' : '−') + nf(Math.abs(P.profit), 1) + ' u' : '—', 'beneficio simulado')}${statBox(P.clv == null ? '—' : sgn(P.clv), 'mejor cuota frente a Pinnacle')}${statBox(P.clvClose == null ? '—' : sgn(P.clvClose), `frente a la cuota de cierre · ${P.clvcN || 0}`)}${statBox(rate(B), `apuesta del día · esperaba ${exp(B)}`)}</div>
     ${S.mid && S.mid.n ? `<h4 class="sub4">${I('target')}Con cuota (1,45 – 1,82)</h4><div class="stats">${statBox(rate(S.mid), `aciertos · ${S.mid.hits} de ${S.mid.n}`)}${statBox(exp(S.mid), 'lo que esperaba el modelo')}${statBox(S.mid.roi == null ? '—' : sgn(S.mid.roi), `rendimiento a la mejor cuota · ${S.mid.withOdds} con cuota`)}</div>` : ''}
@@ -2165,7 +2218,7 @@ function acRender() {
   const rateBox = (o, l) => statBox(o && o.n ? pct(o.hits / o.n, 0) : '—', `${l}${o && o.n ? ` · ${o.hits} de ${o.n}` : ' · aún sin datos'}`);
   let html = `<p class="note">Actualizado el ${new Date(PF.updated).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}.</p>`;
   const D = PF.daily;
-  html += simBlock(D && D.sim) + rulesBlock(D && D.rules) + blendBlock(D && D.blend, D && D.league, D && D.stack);
+  html += cartBlock(D && D.cartera) + vsBlock(D && D.vsMarket) + simBlock(D && D.sim) + rulesBlock(D && D.rules) + blendBlock(D && D.blend, D && D.league, D && D.stack);
   html += `<section class="block"><h3 class="sect">${I('star')}Apuesta del día y selección</h3><div class="stats">${rateBox(D && D.bet, 'apuesta del día')}${rateBox(D && D.picks, 'pronósticos de la selección')}${rateBox(D && D.full, 'selección completa (todos)')}</div></section>`;
   for (const [sp, s] of Object.entries(PF.sports)) {
     if (!s.n) continue;

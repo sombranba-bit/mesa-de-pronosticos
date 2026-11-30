@@ -162,7 +162,24 @@ ok(nb === 2 && MB[0].best.odds === 1.9 && MB[1].best.book === 'Codere', `mejor c
   const D = []; for (let i = 0; i < 420; i++) D.push(mk(i, i % 2 ? 0.6 : 0.7, i % 4 !== 0, 1.5));
   const R = P2.compareRules(D), a = R.find(x => x.name.startsWith('Más probable')), b = R.find(x => x.name.startsWith('Con cuota'));
   ok(a.n === 210 && Math.abs(a.roi + 0.25) < 0.01 && !a.ok && b.ok && b.roi === 0.5 && R.length === 14, 'comparador de reglas'); }
-ok(P2.keepBest({ pick: { code: 'H' } }, { pick: { code: 'H' }, best: { odds: 1.5, book: 'X' }, fair: { H: 1.6 } }).best?.odds === 1.5, 'conserva la mejor cuota vista si la pasada nueva no trae el partido');
+ok(P2.keepBest({ pick: { code: 'H' } }, { pick: { code: 'H' }, best: { odds: 1.5, book: 'Bet365' }, fair: { H: 1.6 } }).best?.odds === 1.5, 'conserva la mejor cuota vista si la pasada nueva no trae el partido');
+ok(!P2.keepBest({ pick: { code: 'H' } }, { pick: { code: 'H' }, best: { odds: 1.5, book: '1xBet' } }).best, 'no conserva cuotas de casas sin licencia en España');
+// ---- solo casas españolas: fuera 1xBet/Pinnacle; en fútbol se completa con football-data ----
+{ const L = [{ sport: 'futbol', home: 'Betis', away: 'Celta', kickoff: '2026-11-29T20:00:00Z', pick: { code: 'H' }, best: { odds: 2.3, book: '1xBet' } },
+             { sport: 'nba', home: 'A', away: 'B', kickoff: '2026-11-29T20:00:00Z', pick: { code: 'H' }, best: { odds: 1.9, book: 'Unibet (SE)' } }];
+  const n = P2.spanishBest(L, { '2026-11-29|Betis|Celta': { H: [2.1, 'Bwin'] } });
+  ok(n === 1 && L[0].best.odds === 2.1 && L[0].best.book === 'Bwin' && L[0].bestAny.book === '1xBet' && L[1].best.odds === 1.9, `casas españolas (${JSON.stringify(L)})`); }
+// ---- cartera de prueba: 2 € planos, banca y criterio de seguir o parar ----
+{ const mk = (i, hit, odds, fair) => ({ kickoff: new Date(Date.UTC(2026, 9, 1) + i * 864e5).toISOString(), pick: { p: 0.6, code: 'H' }, best: odds ? { odds } : null, fair: { H: fair }, eval: { pick: { hit } } });
+  const C = P2.cartera([mk(0, true, 2, 1.9), mk(1, false, 2, 1.9), mk(2, true, null, 1.9)]);
+  ok(C.n === 2 && C.final === 100 && C.roi === 0 && C.state === 'test' && Math.abs(C.maxDD - 0.02 / 1.02) < 1e-3 && C.series.length === 2, `cartera corta (${JSON.stringify(C)})`);
+  const L = []; for (let i = 0; i < 300; i++) L.push({ ...mk(i, i % 2 === 0, 2.1, 1.95), pick: { p: 0.5, code: 'H' } });
+  ok(P2.cartera(L).state === 'go', 'cartera: luz verde con 300, beneficio y CLV positivo');
+  const L2 = L.map((e, i) => ({ ...e, best: { odds: 1.8 }, eval: { pick: { hit: i % 2 === 0 } } }));
+  ok(P2.cartera(L2).state === 'stop', 'cartera: parar si con 300 pierde'); }
+// ---- ¿quién predice mejor? ----
+{ const V = P2.marketVs([{ sport: 'tenis', pick: { p: 0.8, code: 'H' }, fair: { H: 1.5 }, eval: { pick: { hit: true } } }, { sport: 'tenis', pick: { p: 0.6, code: 'H' }, fair: { H: 1.6 }, eval: { pick: { hit: false } } }]).tenis;
+  ok(V.n === 2 && V.modelo < V.mercado && V.dis.n === 1 && V.dis.hits === 1, `modelo contra mercado (${JSON.stringify(V)})`); }
 ok(!P2.keepBest({ pick: { code: 'A' } }, { pick: { code: 'H' }, best: { odds: 1.5, book: 'X' } }).best, 'no conserva la cuota si el pronóstico ha cambiado');
 ok(P2.keepBest({ pick: { code: 'H' }, best: { odds: 1.7 } }, { pick: { code: 'H' }, best: { odds: 1.5 } }).best.odds === 1.7, 'la cuota nueva manda sobre la vieja');
 ok(P2.attachBest([{ home: 'Real Madrid', away: 'Sevilla', kickoff: '2026-10-25T19:00:00Z', pick: { code: 'H' } }], { best: [{ home: 'Atlético Madrid', away: 'Getafe', kickoff: '2026-10-25T19:00:00Z', H: [2, 'X', 3] }] }) === 0, 'no casa partidos distintos a la misma hora');

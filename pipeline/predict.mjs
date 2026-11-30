@@ -269,7 +269,7 @@ export function evaluate(e) {
 }
 // Apuesta del día y selección: los pronósticos de más probabilidad del día (hora de Madrid), uno por partido y de cualquier deporte.
 // Los partidos ya empezados conservan su último pronóstico previo, así la elección es la misma en la app y al medir aciertos.
-export const SEL_MIN = 0.65, SEL_MAX = 5, SIM_N = 100;
+export const SEL_MIN = 0.65, SEL_MAX = 5, SIM_N = 300;
 // «Con cuota»: pronósticos entre el 55% y el 69% (cuota justa de 1,45 a 1,82), para quien prefiere cuotas más altas.
 // En la validación (fútbol 2024-26) rinden parecido a los muy probables: más premio por acierto, más fallos.
 export const ODDS_PMIN = 0.55, ODDS_PMAX = 0.69;
@@ -307,7 +307,7 @@ export function performance(hist) {
   }
   for (const s of Object.values(sports)) s.preds = s.preds.slice(-3000);
   const recent = done.slice(-40).reverse().map(e => ({ date: madridDate(Date.parse(e.kickoff)), sport: e.sport, home: e.home, away: e.away, label: e.pick.label, p: e.pick.p, hit: e.eval.pick.hit, score: e.scoreText }));
-  const all = Object.values(hist), daily = { bet: { n: 0, hits: 0 }, picks: { n: 0, hits: 0 }, full: { n: 0, hits: 0 }, recent: [] };
+  const all = Object.values(hist), daily = { bet: { n: 0, hits: 0 }, picks: { n: 0, hits: 0 }, full: { n: 0, hits: 0 }, recent: [] }, cart = [];
   // Simulación sin dinero: 1 unidad a cada pronóstico de la selección (y a la apuesta del día), cobrada a la mejor cuota vista antes del partido
   const simNew = () => ({ n: 0, hits: 0, pSum: 0, withOdds: 0, profit: 0, clvSum: 0, clvN: 0, clvcSum: 0, clvcN: 0 }), sim = { bet: simNew(), picks: simNew(), mid: simNew(), safe: simNew(), all65: simNew() };
   const byId = Object.fromEntries(Object.values(hist).map(e => [e.id, e]));
@@ -326,7 +326,7 @@ export function performance(hist) {
     const sel = dailyPicks(all, day);
     if (sel.bet.eval) { daily.bet.n++; daily.bet.hits += sel.bet.eval.pick.hit; simAdd(sim.bet, sel.bet);
       daily.recent.unshift({ date: day, home: sel.bet.home, away: sel.bet.away, label: sel.bet.pick.label, p: sel.bet.pick.p, hit: sel.bet.eval.pick.hit }); }
-    for (const e of sel.picks) if (e.eval) { daily.picks.n++; daily.picks.hits += e.eval.pick.hit; simAdd(sim.picks, e); }
+    for (const e of sel.picks) if (e.eval) { daily.picks.n++; daily.picks.hits += e.eval.pick.hit; simAdd(sim.picks, e); cart.push(e); }
     comboAdd(sim.safe, sel.combos.safe);
     for (const e of sel.mid || []) if (e.eval) simAdd(sim.mid, e);
     if (sel.picks.length >= 2 && sel.picks.every(e => e.eval)) { daily.full.n++; daily.full.hits += sel.picks.every(e => e.eval.pick.hit); }
@@ -334,10 +334,11 @@ export function performance(hist) {
   for (const e of done) if (e.pick.p >= SEL_MIN) simAdd(sim.all65, e);   // misma regla del 65% pero con todos los partidos, no solo los 5 del día: más volumen
   daily.recent = daily.recent.slice(0, 30);
   for (const o of Object.values(sim)) Object.assign(o, { pAvg: o.n ? o.pSum / o.n : null, roi: o.withOdds ? o.profit / o.withOdds : null, clv: o.clvN ? o.clvSum / o.clvN : null, clvClose: o.clvcN ? o.clvcSum / o.clvcN : null });
-  // listo para apostar con dinero: 100 pronósticos simulados con cuota, rendimiento no negativo y aciertos a la altura de lo que decía el modelo
-  const P = sim.picks;
-  sim.ready = { need: SIM_N, have: P.withOdds, ok: P.withOdds >= SIM_N && P.roi >= 0 && P.hits / P.n >= P.pAvg - 0.03 };
+  // listo para apostar con dinero: lo decide la cartera de prueba (300 apuestas con cuota española, rendimiento ≥ 0, CLV > 0, aciertos a la altura)
+  daily.cartera = cartera(cart);
+  sim.ready = { need: SIM_N, have: daily.cartera.n, ok: daily.cartera.state === 'go' };
   daily.sim = sim;
+  daily.vsMarket = marketVs(done);
   daily.rules = compareRules(done);
   daily.blend = fitBlend(hist);
   daily.league = fitLeague(hist);
@@ -409,8 +410,44 @@ export function closingFor(e, C) {
   if (p2) ['O', 'U'].forEach((k, i) => out[k] = +(1 / p2[i]).toFixed(3));
   return Object.keys(out).length ? out : null;
 }
+// Cartera de prueba: banca de 100 €, 2 € planos a cada pronóstico de la selección con cuota de casa española, por fecha.
+// Luz verde con 300 apuestas, rendimiento ≥ 0, CLV > 0 y aciertos a menos de 3 puntos de lo esperado; parar si con 300 pierde más del 3 % o el CLV es < −1 %
+export const CART = { bank: 100, stake: 2, need: SIM_N };
+export function cartera(L) {
+  let bank = CART.bank, peak = bank, maxDD = 0, n = 0, hits = 0, pSum = 0, clvS = 0, clvN = 0; const series = [];
+  for (const e of L) {
+    if (!(e.best?.odds > 1)) continue;
+    n++; hits += e.eval.pick.hit; pSum += e.pick.p;
+    bank += e.eval.pick.hit ? CART.stake * (e.best.odds - 1) : -CART.stake;
+    peak = Math.max(peak, bank); maxDD = Math.max(maxDD, (peak - bank) / peak);
+    const f = e.fair?.[e.pick.code]; if (f) { clvS += e.best.odds / f - 1; clvN++; }
+    const d = madridDate(Date.parse(e.kickoff)); if (series.at(-1)?.[0] === d) series.at(-1)[1] = +bank.toFixed(2); else series.push([d, +bank.toFixed(2)]);
+  }
+  const roi = n ? (bank - CART.bank) / (n * CART.stake) : null, clv = clvN ? clvS / clvN : null, gap = n ? (hits - pSum) / n : null;
+  const checks = [
+    { k: 'n', ok: n >= CART.need, v: n },
+    { k: 'roi', ok: roi != null && roi >= 0, v: roi },
+    { k: 'clv', ok: clv != null && clv > 0, v: clv },
+    { k: 'hits', ok: gap != null && gap >= -0.03, v: gap }];
+  const state = checks.every(c => c.ok) ? 'go' : n >= CART.need && (roi < -0.03 || (clv != null && clv < -0.01)) ? 'stop' : 'test';
+  return { ...CART, n, hits, pAvg: n ? +(pSum / n).toFixed(4) : null, final: +bank.toFixed(2), roi, clv, clvN, maxDD: +maxDD.toFixed(4), series: series.slice(-400), checks, state };
+}
+// Solo cuentan cuotas de casas con licencia en España (config.json «casas_es»); en fútbol, si falta, la de football-data (Bet365, Bwin, William Hill)
+const ES_BOOKS = read(path.join(ROOT, 'config.json'), {}).casas_es || [];
+export const esBook = b => { const n = String(b || '').toLowerCase().replace(/[^a-z0-9]/g, ''); return ES_BOOKS.some(k => n.includes(k)); };
+export function spanishBest(list, ES = {}) {
+  let n = 0;
+  for (const e of list) {
+    if (e.best && !esBook(e.best.book)) { e.bestAny ??= e.best; delete e.best; }   // se guarda aparte: no se puede coger desde España
+    if (e.best || e.sport !== 'futbol' || !e.pick) continue;
+    const t = Date.parse(e.kickoff), r = [0, -864e5, 864e5].map(d => ES[`${new Date(t + d).toISOString().slice(0, 10)}|${e.home}|${e.away}`]).find(Boolean);
+    const b = r?.[e.pick.code];
+    if (b) { e.best = { odds: b[0], book: b[1], src: 'fd' }; n++; }
+  }
+  return n;
+}
 export function keepBest(m, old) {
-  if (!m.best && old?.best && old.pick?.code === m.pick.code) m.best = old.best;
+  if (!m.best && old?.best && esBook(old.best.book) && old.pick?.code === m.pick.code) m.best = old.best;
   if (!m.fair && old?.fair) m.fair = old.fair;
   if (!m.cons && old?.cons) m.cons = old.cons;
   if (!m.bf && old?.bf) m.bf = old.bf;
@@ -643,6 +680,20 @@ export function fitCalib(hist, now = NOW) {
 export const BLEND_MIN = 80;
 const mkt = e => e.fair?.[e.pick?.code] || e.bf?.[e.pick?.code] || e.cons?.[e.pick?.code];   // Pinnacle, Betfair o la mediana de las casas
 const SPORT_G = e => e.sport === 'futbol' ? 'futbol' : e.sport === 'tenis' ? 'tenis' : 'baloncesto';
+// ¿Quién predice mejor? Misma selección del mismo partido: error (log-loss) de la probabilidad publicada contra la del mercado sin margen,
+// y qué pasa cuando la mesa ve 5 puntos o más que el mercado (si acierta más de lo que decía el mercado, la mesa tenía razón)
+export function marketVs(done) {
+  const G = {}, cl = x => Math.min(Math.max(x, 1e-6), 1 - 1e-6);
+  for (const e of done) {
+    const f = mkt(e); if (!(f > 1) || !e.eval?.pick) continue;
+    const p = cl(e.pick.p), q = cl(1 / f), hit = !!e.eval.pick.hit, g = G[SPORT_G(e)] ||= { n: 0, hits: 0, p: 0, q: 0, llM: 0, llQ: 0, d: { n: 0, hits: 0, p: 0, q: 0 } };
+    g.n++; g.hits += hit; g.p += p; g.q += q; g.llM -= Math.log(hit ? p : 1 - p); g.llQ -= Math.log(hit ? q : 1 - q);
+    if (p - q >= 0.05) { g.d.n++; g.d.hits += hit; g.d.p += p; g.d.q += q; }
+  }
+  const r4 = x => +x.toFixed(4);
+  return Object.fromEntries(Object.entries(G).map(([k, g]) => [k, { n: g.n, hits: r4(g.hits / g.n), pAvg: r4(g.p / g.n), qAvg: r4(g.q / g.n), modelo: r4(g.llM / g.n), mercado: r4(g.llQ / g.n),
+    dis: g.d.n ? { n: g.d.n, hits: r4(g.d.hits / g.d.n), pAvg: r4(g.d.p / g.d.n), qAvg: r4(g.d.q / g.d.n) } : null }]));
+}
 const blendP = (p, q, w) => sg(w * lg(Math.min(Math.max(p, 1e-6), 1 - 1e-6)) + (1 - w) * lg(Math.min(Math.max(q, 1e-6), 1 - 1e-6)));
 const llBlend = (P, w) => P.reduce((s, x) => { const r = Math.min(Math.max(blendP(x.p, x.q, w), 1e-6), 1 - 1e-6); return s - Math.log(x.hit ? r : 1 - r); }, 0) / P.length;
 export function fitBlend(hist, now = NOW) {
@@ -829,7 +880,8 @@ async function main() {
   if ((fixtures.tennis || []).length) console.log(`tenis: ${tn.length} pronósticos de ${fixtures.tennis.length} partidos próximos (los demás, jugadores con pocos datos)`);
   const calibFile = path.join(STATE, 'calib.json'); let calib = read(calibFile, {});
   applyCalib(matches, calib.sports, calib.markets);
-  const nBest = attachBest(matches, read(path.join(DATA, 'odds.json'), {}));
+  const ESO = read(path.join(STATE, 'odds_es.json'), {});
+  attachBest(matches, read(path.join(DATA, 'odds.json'), {})); spanishBest(matches, ESO); const nBest = matches.filter(m => m.best).length;
   const BF = read(path.join(DATA, 'betfair.json'), {}).events || [];
   for (const m of matches) { const f = findBf(m, BF); if (f) m.bf = f; }
   if (skipped.length) console.log(`AVISO: ${skipped.length} partidos sin datos suficientes (equipo nuevo o nombre distinto):`, skipped.slice(0, 10).join(', '));
@@ -861,6 +913,7 @@ async function main() {
     if (c) { e.close = c; e.closeSrc = 'fd'; continue; }
     const b = !e.close && findBf(e, BFC); if (b) { e.close = b; e.closeSrc = 'bf'; }
   }
+  spanishBest(Object.values(hist), ESO);
   const perf = performance(hist);
   writeHistory(histFile, hist);
   // reajuste semanal (lunes): se recalcula la calibración y se aplica desde la siguiente ejecución

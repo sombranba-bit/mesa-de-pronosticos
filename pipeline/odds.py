@@ -23,6 +23,12 @@ LEAGUE_KEYS = {'SP1': ['soccer_spain_la_liga'], 'SP2': ['soccer_spain_segunda_di
                'UEFA': ['soccer_uefa_champs_league', 'soccer_uefa_europa_league', 'soccer_uefa_europa_conference_league'], 'nba': ['basketball_nba'], 'euroliga': ['basketball_euroleague']}
 VALUE_MIN, SURE_MIN, ANOMALY = 0.03, 0.002, 1.25
 EXCHANGES, COMMISSION = ('betfair_ex', 'matchbook', 'smarkets'), 0.05   # en los exchanges se paga comisión sobre la ganancia
+_CFG = json.loads((ROOT / 'config.json').read_text()) if (ROOT / 'config.json').exists() else {}
+ES_BOOKS = _CFG.get('casas_es', [])   # casas con licencia en España: la «mejor cuota» de la simulación sale solo de estas
+# shortcut: The Odds API da la versión de otro país de algunas casas (Unibet SE, Winamax FR); su precio en España puede diferir un poco
+def es_book(name):
+    n = ''.join(ch for ch in (name or '').lower() if ch.isalnum())
+    return any(k in n for k in ES_BOOKS)
 STALE_MIN = 20   # cuotas sin actualizar en más de 20 minutos no cuentan (provocan falsas surebets)
 
 
@@ -94,7 +100,7 @@ def analyse(event):
         for n in names:
             if n not in code: continue
             prices = outs[n]; med = statistics.median(prices.values())
-            ok = {b2: p for b2, p in prices.items() if len(prices) < 3 or p < ANOMALY * med}
+            ok = {b2: p for b2, p in prices.items() if es_book(b2) and (len(prices) < 3 or p < ANOMALY * med)}
             if ok:
                 b2, p = max(ok.items(), key=lambda x: x[1]); best_ev[code[n]] = [p, b2, len(prices)]
         # mediana de todas las casas sin margen (consenso, a prueba de cuotas erróneas): segunda referencia cuando Pinnacle no ofrece el partido
@@ -181,19 +187,20 @@ def papi_tennis(out, st, cap=6):
         used += 1
         prices = {'H': {}, 'A': {}}
         for slug, b in bo.items():
-            if '+' in slug or slug == 'demo' or b.get('suspended') or b.get('bookmakerIsActive') is False:
+            if '+' in slug or slug == 'demo' or b.get('suspended') or b.get('bookmakerIsActive') is False or not (es_book(slug) or slug == 'pinnacle'):
                 continue
             oc = ((b.get('markets') or {}).get('121') or {}).get('outcomes') or {}
             for code, oid in (('H', '121'), ('A', '122')):
                 pl = ((oc.get(oid) or {}).get('players') or {}).get('0') or {}
                 if pl.get('active', True) and (pl.get('price') or 0) > 1.01:
                     prices[code][slug] = float(pl['price'])
-        if not prices['H'] or not prices['A']:
+        es = {c: {k: v for k, v in prices[c].items() if k != 'pinnacle'} for c in prices}   # Pinnacle solo como referencia justa: no opera en España
+        if not es['H'] or not es['A']:
             continue
         b_ = {'sport': f.get('tournamentName') or 'Tenis', 'home': f.get('participant1Name'), 'away': f.get('participant2Name'), 'kickoff': f.get('startTime'), 'src': 'oddspapi'}
         for code in ('H', 'A'):
-            book, price = max(prices[code].items(), key=lambda x: x[1])
-            b_[code] = [round(price, 3), book.capitalize(), len(prices[code])]
+            book, price = max(es[code].items(), key=lambda x: x[1])
+            b_[code] = [round(price, 3), book.capitalize(), len(es[code])]
         if 'pinnacle' in prices['H'] and 'pinnacle' in prices['A']:
             fp = fair([prices['H']['pinnacle'], prices['A']['pinnacle']]); b_['fair'] = {'H': round(1 / fp[0], 3), 'A': round(1 / fp[1], 3)}
         out['best'].append(b_); got += 1

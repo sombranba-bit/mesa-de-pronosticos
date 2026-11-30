@@ -101,6 +101,31 @@ def season_start(d=TODAY):
     return d.year if d.month >= 7 else d.year - 1
 
 
+ES_COLS = {'Bet365': 'B365', 'Bwin': 'BW', 'William Hill': 'WH'}   # casas de football-data con licencia en España
+def es_best(get):
+    """Mejor cuota previa al partido entre casas con licencia en España: {'H': [cuota, casa], ...} (1X2 y más/menos 2,5)."""
+    out = {}
+    for code, suf in (('H', 'H'), ('D', 'D'), ('A', 'A'), ('O', '>2.5'), ('U', '<2.5')):
+        c = [(p, b) for b, pre in ES_COLS.items() if (p := get(pre + suf)) and p > 1]
+        if c:
+            out[code] = list(max(c))
+    return out
+
+
+ES_ODDS = ROOT / 'data' / 'odds_es.json'
+def save_es(rows, fixtures):
+    """data/odds_es.json: {"fecha|local|visitante": {"H": [cuota, casa], ...}} de los últimos 60 días y los próximos partidos (para la simulación)."""
+    lim = (TODAY - dt.timedelta(days=60)).isoformat()
+    old = json.loads(ES_ODDS.read_text()) if ES_ODDS.exists() else {}
+    for r in rows:
+        iso = (EPOCH + dt.timedelta(days=r['d'])).isoformat()
+        if iso >= lim and r.get('es'): old[f"{iso}|{r['h']}|{r['a']}"] = r['es']
+    for f in fixtures or []:
+        if f.get('es'): old[f"{f['date']}|{f['h']}|{f['a']}"] = f.pop('es')
+        f.pop('date', None)
+    ES_ODDS.write_text(json.dumps({k: v for k, v in old.items() if k[:10] >= lim}, separators=(',', ':')))
+
+
 def parse_fd_csv(content, div):
     """CSV de resultados de football-data.co.uk -> lista de partidos."""
     try:
@@ -120,6 +145,7 @@ def parse_fd_csv(content, div):
                     'hy': ival(col('HY')[idx]), 'ay': ival(col('AY')[idx]), 'hr': ival(col('HR')[idx]), 'ar': ival(col('AR')[idx]),
                     'oH': num(col('B365H')[idx]), 'oD': num(col('B365D')[idx]), 'oA': num(col('B365A')[idx]),
                     'oO': num(col('B365>2.5')[idx]), 'oU': num(col('B365<2.5')[idx]),
+                    'es': es_best(lambda c: num(col(c)[idx])),
                     'hst': ival(col('HST')[idx]), 'ast': ival(col('AST')[idx]), 'hsh': ival(col('HS')[idx]), 'ash': ival(col('AS')[idx]),
                     'hfo': ival(col('HF')[idx]), 'afo': ival(col('AF')[idx]),
                     'ref': ref_name(col('Referee')[idx]),
@@ -235,10 +261,17 @@ def update_football():
                 continue
             hh, mm = (str(r.get('Time')) if not pd.isna(r.get('Time')) else '15:00').split(':')[:2]
             ko = dt.datetime(d.year, d.month, d.day, int(hh), int(mm), tzinfo=london).astimezone(dt.timezone.utc)
-            fixtures.append({'league': r['Div'], 'kickoff': ko.isoformat().replace('+00:00', 'Z'), 'h': str(r.HomeTeam).strip(), 'a': str(r.AwayTeam).strip()})
+            fixtures.append({'league': r['Div'], 'kickoff': ko.isoformat().replace('+00:00', 'Z'), 'h': str(r.HomeTeam).strip(), 'a': str(r.AwayTeam).strip(),
+                             'date': d.date().isoformat(), 'es': es_best(lambda c: num(r.get(c)))})
     except Exception as e:
         warn(f'calendario de fútbol: {e}')
         fixtures = None
+    try:
+        save_es(rows.values(), fixtures)
+    except Exception as e:
+        warn(f'cuotas de casas españolas: {e}')
+    for f in fixtures or []:   # si save_es falló, que no lleguen a la web
+        f.pop('es', None); f.pop('date', None)
     if fixtures is not None and SP3_FIXTURES is not None:
         fixtures += SP3_FIXTURES
     return fixtures

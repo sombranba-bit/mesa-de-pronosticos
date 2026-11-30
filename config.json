@@ -7,5 +7,28 @@
     "confianza_minima": 0,
     "incluir_todos": true,
     "cuotas": true
-  }
+  },
+  "casas_es": [
+    "bet365",
+    "bwin",
+    "williamhill",
+    "unibet",
+    "betsson",
+    "leovegas",
+    "winamax",
+    "codere",
+    "marathon",
+    "888",
+    "betway",
+    "sportium",
+    "kirolbet",
+    "luckia",
+    "retabet",
+    "paf",
+    "pokerstars",
+    "versus",
+    "interwetten",
+    "tonybet",
+    "marcaapuestas"
+  ]
 }
