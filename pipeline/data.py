@@ -53,8 +53,10 @@ def get(url):
     return r.content
 
 
+import sources as SRC
 def warn(msg):
     print('AVISO:', msg, flush=True)
+    SRC.note(msg)
 
 
 def day(d):
@@ -398,6 +400,45 @@ def update_xg(rows):
 
 
 # ============================== COMPETICIONES EUROPEAS (ClubElo) ==============================
+CE_BASE = ROOT / 'data' / 'clubelo_base.json'
+DIV_CC = {'E0': 'ENG', 'E1': 'ENG', 'E2': 'ENG', 'E3': 'ENG', 'EC': 'ENG', 'SP1': 'ESP', 'SP2': 'ESP', 'I1': 'ITA', 'I2': 'ITA', 'D1': 'GER', 'D2': 'GER',
+          'F1': 'FRA', 'F2': 'FRA', 'N1': 'NED', 'P1': 'POR', 'B1': 'BEL', 'T1': 'TUR', 'G1': 'GRE', 'SC0': 'SCO', 'SC1': 'SCO', 'SC2': 'SCO', 'SC3': 'SCO'}
+def clubelo_own(rows):
+    """ClubElo no responde: su última foto buena se pone al día con los resultados de liga desde entonces, con su método
+    (Elo, K 20 por la raíz de la diferencia de goles, ~65 puntos de ventaja local). Se recalcula siempre desde la foto: no acumula."""
+    base = json.loads(CE_BASE.read_text()) if CE_BASE.exists() else load('clubelo.json')
+    if not base or not base.get('clubs'):
+        return 0
+    if base.get('own'):   # sin foto buena guardada: la base es la de la última respuesta real
+        return 0
+    if not CE_BASE.exists():
+        CE_BASE.write_text(json.dumps(base, separators=(',', ':')))
+    elo = {c: e for c, cc, e in base['clubs']}; cty = {c: cc for c, cc, e in base['clubs']}; by_cc = {}
+    for c, cc in cty.items():
+        by_cc.setdefault(cc, []).append(c)
+    alias = {}   # nombres de football-data que ClubElo escribe de otra forma
+    for v in CE_ALIAS.values():
+        opts = v.split('|'); hit = next((o for o in opts if o in elo), None)
+        if hit:
+            for o in opts: alias[o] = hit
+    memo = {}
+    def find(name, cc):
+        if (name, cc) not in memo:
+            m = [name] if name in elo else [alias[name]] if name in alias else difflib.get_close_matches(name, by_cc.get(cc, []), 1, 0.8)
+            memo[(name, cc)] = m[0] if m else None
+        return memo[(name, cc)]
+    d0, n = day(dt.date.fromisoformat(base['date'])), 0
+    for r in sorted((r for r in rows if r.get('d', -1) >= d0 and r.get('hg') is not None), key=lambda r: r['d']):
+        cc = DIV_CC.get(r.get('div'))
+        h, a = (find(r['h'], cc), find(r['a'], cc)) if cc else (None, None)
+        if not h or not a:
+            continue
+        exp = 1 / (1 + 10 ** ((elo[a] - elo[h] - 65) / 400)); res = 1 if r['hg'] > r['ag'] else 0.5 if r['hg'] == r['ag'] else 0
+        dlt = 20 * max(1, abs(r['hg'] - r['ag'])) ** 0.5 * (res - exp); elo[h] += dlt; elo[a] -= dlt; n += 1
+    save('clubelo.json', {'date': TODAY.isoformat(), 'own': True, 'base': base['date'], 'clubs': [[c, cty[c], round(e, 1)] for c, e in elo.items()]})
+    print(f'ClubElo propio: {n} partidos de liga aplicados a la foto del {base["date"]}')
+    return n
+
 def update_clubelo():
     """Ratings de ClubElo y partidos próximos entre clubes de distintos países (Champions, Europa League, Conference).
     Por https: desde mediados de noviembre de 2026 el puerto 80 no responde desde GitHub."""
@@ -408,10 +449,16 @@ def update_clubelo():
             ratings = pd.read_csv(io.BytesIO(get(f'https://api.clubelo.com/{(TODAY - dt.timedelta(days=1)).isoformat()}')))
         fx = pd.read_csv(io.BytesIO(get('https://api.clubelo.com/Fixtures')))
     except Exception as e:
-        warn(f'ClubElo: {e}'); return None
+        warn(f'ClubElo: {e}')
+        try:
+            clubelo_own(FB_ROWS.values() if isinstance(FB_ROWS, dict) else FB_ROWS)
+        except Exception as e2:
+            warn(f'ClubElo propio: {e2}')
+        return None
     ratings = ratings.dropna(subset=['Club', 'Elo'])
     country = dict(zip(ratings.Club, ratings.Country)); elo = dict(zip(ratings.Club, ratings.Elo))
-    save('clubelo.json', {'date': TODAY.isoformat(), 'clubs': [[c, country[c], round(float(elo[c]), 1)] for c in ratings.Club]})
+    snap = {'date': TODAY.isoformat(), 'clubs': [[c, country[c], round(float(elo[c]), 1)] for c in ratings.Club]}
+    save('clubelo.json', snap); CE_BASE.write_text(json.dumps(snap, separators=(',', ':')))   # foto buena: base si ClubElo vuelve a fallar
     out = []
     for _, r in fx.iterrows():
         h, a = r.get('Home'), r.get('Away')
@@ -1573,6 +1620,7 @@ def main():
     # partidos de tenis de las próximas 48 h (de ESPN, guardados cada 3 horas)
     fixtures['tennis'] = [f for f in load('tennis_next.json') or [] if NOW - dt.timedelta(hours=3) < dt.datetime.fromisoformat(f['kickoff'].replace('Z', '+00:00')) <= NOW + dt.timedelta(hours=48)]
     save('fixtures.json', fixtures)
+    SRC.save(['fd', 'understat', 'clubelo', 'fdorg', 'espn_futbol', 'bajas', 'arbitros', 'nba', 'basket_eu', 'tennisdata', 'espn_tenis', 'noticias', 'fotos', 'escudos'])
 
 
 if __name__ == '__main__':

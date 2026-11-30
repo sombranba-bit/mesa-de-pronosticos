@@ -6,6 +6,7 @@ import os, json, html, datetime as dt, statistics
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import requests
+import sources as SRC
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs' / 'data' / 'odds.json'
@@ -163,7 +164,7 @@ def papi_tennis(out, st, cap=6):
     if not key or not pred_p.exists():
         return 0
     daily = json.loads(pred_p.read_text()).get('daily') or {}
-    sel = [daily.get('bet')] + (daily.get('picks') or []) + (daily.get('mid') or []) + [l for c in (daily.get('combos') or {}).values() if c for l in c.get('legs', [])]
+    sel = [daily.get('bet')] + (daily.get('value') or []) + (daily.get('picks') or []) + (daily.get('mid') or []) + [l for c in (daily.get('combos') or {}).values() if c for l in c.get('legs', [])]
     have = lambda m: any(same_team(m['home'], b['home']) and same_team(m['away'], b['away']) or same_team(m['home'], b['away']) and same_team(m['away'], b['home']) for b in out['best'])
     want = {m['id']: m for m in sel if m and m.get('sport') == 'tenis' and not m.get('best') and not have(m)
             and NOW < dt.datetime.fromisoformat(m['kickoff'].replace('Z', '+00:00')) <= NOW + dt.timedelta(hours=30)}
@@ -173,7 +174,7 @@ def papi_tennis(out, st, cap=6):
     try:
         fx = requests.get(f'{PAPI}/fixtures', params={'apiKey': key, 'sportId': 12, 'from': day_, 'to': (NOW.date() + dt.timedelta(days=1)).isoformat()}, timeout=120).json()
     except Exception as e:
-        print('AVISO OddsPapi:', e); return 0
+        print('AVISO OddsPapi:', e); SRC.note(f'OddsPapi: {e}'); return 0
     got = 0
     for m in list(want.values())[:cap - used]:
         f = next((f for f in fx if isinstance(f, dict) and same_team(m['home'], f.get('participant1Name', '')) and same_team(m['away'], f.get('participant2Name', ''))
@@ -183,7 +184,7 @@ def papi_tennis(out, st, cap=6):
         try:
             bo = requests.get(f'{PAPI}/odds', params={'apiKey': key, 'fixtureId': f['fixtureId']}, timeout=120).json().get('bookmakerOdds') or {}
         except Exception as e:
-            print('AVISO OddsPapi:', e); break
+            print('AVISO OddsPapi:', e); SRC.note(f'OddsPapi: {e}'); break
         used += 1
         prices = {'H': {}, 'A': {}}
         for slug, b in bo.items():
@@ -219,16 +220,18 @@ def main():
     slot = f"{local.date().isoformat()}-{'am' if madrid_h < 17 else 'pm'}"
     if madrid_h < 9 or st.get('oddsSlot') == slot:
         return
+    import atexit   # al terminar (también si sale antes por un error) se apunta el estado de las fuentes de cuotas
+    atexit.register(SRC.save, ['oddsapi'] + (['oddspapi'] if os.environ.get('ODDSPAPI_KEY') else []))
     try:
         act_list = requests.get(f'{API}/sports', params={'apiKey': key}, timeout=60).json(); active = {s['key'] for s in act_list}
     except Exception as e:
-        print('AVISO cuotas:', e); return
+        print('AVISO cuotas:', e); SRC.note(f'cuotas: {e}'); return
     # eventos de las próximas 30 h (consulta gratuita) para decidir dónde gastar créditos
     horizon = NOW + dt.timedelta(hours=30); counts = {}
     # prioridad: las competiciones de la selección del día (si no, la simulación se queda sin cuotas); tenis: torneos activos ATP/WTA
     pred = json.loads((ROOT / 'docs' / 'data' / 'predictions.json').read_text()) if (ROOT / 'docs' / 'data' / 'predictions.json').exists() else {}
     daily = pred.get('daily') or {}
-    sel = [daily.get('bet')] + (daily.get('picks') or []) + [l for c in (daily.get('combos') or {}).values() if c for l in c.get('legs', [])]
+    sel = [daily.get('bet')] + (daily.get('value') or []) + (daily.get('picks') or []) + [l for c in (daily.get('combos') or {}).values() if c for l in c.get('legs', [])]
     prio = [k for e in sel if e for k in (LEAGUE_KEYS.get(e.get('league')) or ([x['key'] for x in act_list if x['key'].startswith(f"tennis_{e['league']}_")] if e.get('sport') == 'tenis' else []))]
     tennis = [x['key'] for x in act_list if x['key'].startswith(('tennis_atp_', 'tennis_wta_'))]   # torneos de tenis en juego (1 crédito cada uno)
     order = list(dict.fromkeys([k for k in prio if k in active] + [s for s in SPORTS if s in active] + tennis))
@@ -237,7 +240,7 @@ def main():
             ev = requests.get(f'{API}/sports/{sp}/events', params={'apiKey': key}, timeout=60).json()
             counts[sp] = sum(1 for e in ev if NOW < dt.datetime.fromisoformat(e['commence_time'].replace('Z', '+00:00')) <= horizon)
         except Exception as e:
-            print('AVISO cuotas', sp, e)
+            print('AVISO cuotas', sp, e); SRC.note(f'cuotas {sp}: {e}')
     events = []
     remaining, used, out = None, 0, {'surebets': [], 'value': [], 'anomalies': [], 'best': []}
     for sp in [s for s in order if counts.get(s)]:
@@ -250,7 +253,7 @@ def main():
             r = requests.get(f'{API}/sports/{sp}/odds', params={'apiKey': key, 'regions': 'eu', 'markets': mk, 'oddsFormat': 'decimal'}, timeout=60)
             r.raise_for_status()
         except Exception as e:
-            print('AVISO cuotas', sp, e); continue
+            print('AVISO cuotas', sp, e); SRC.note(f'cuotas {sp}: {e}'); continue
         remaining = float(r.headers.get('x-requests-remaining', 0) or 0); used += float(r.headers.get('x-requests-last', 2) or 2)
         for ev in r.json():
             events.append((sp, ev))
@@ -261,14 +264,14 @@ def main():
         r_, u_ = btts_best(key, events, out, horizon, remaining)
         used += u_; remaining = r_ if r_ is not None else remaining
     except Exception as e:
-        print('AVISO cuotas ambos marcan:', e)
+        print('AVISO cuotas ambos marcan:', e); SRC.note(f'cuotas ambos marcan: {e}')
     out = {'updated': NOW.isoformat().replace('+00:00', 'Z'), 'credits_left': remaining,
            'surebets': sorted(out['surebets'], key=lambda x: -x['profit'])[:40], 'value': sorted(out['value'], key=lambda x: -x['ev'])[:60],
            'anomalies': sorted(out['anomalies'], key=lambda x: -x['ratio'])[:40], 'best': out['best']}
     try:
         papi_tennis(out, st)
     except Exception as e:
-        print('AVISO OddsPapi:', e)
+        print('AVISO OddsPapi:', e); SRC.note(f'OddsPapi: {e}')
     OUT.write_text(json.dumps(out, ensure_ascii=False))
     st['oddsSlot'] = slot; STATE.parent.mkdir(exist_ok=True); STATE.write_text(json.dumps(st))
     print(f"cuotas: {len(out['surebets'])} surebets, {len(out['value'])} con valor, {len(out['anomalies'])} anómalas · créditos restantes {remaining}")

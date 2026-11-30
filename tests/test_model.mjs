@@ -176,6 +176,26 @@ ok(nb === 2 && MB[0].best.odds === 1.9 && MB[1].best.book === 'Codere', `mejor c
 { const T = { players: ['Alcaraz C.', 'Sinner J.'], date: [20787], w: [1], l: [0], pW: [null], pL: [null], bW: [null], mW: [null] };
   const n = P2.fillTennisOdds(T, [{ sport: 'tenis', home: 'Alcaraz C.', away: 'Sinner J.', kickoff: '2026-12-01T10:00:00Z', fair: { H: 1.8, A: 2.25 } }]);
   ok(n === 1 && T.pW[0] === 2.25 && T.pL[0] === 1.8, `tenis: cuotas rellenadas al ganador (${T.pW},${T.pL})`); }
+
+// ---- estado de las fuentes ----
+{ const now = Date.parse('2026-12-01T12:00:00Z'), h = x => new Date(now - x * 36e5).toISOString();
+  const L = P2.sourceStatus({ fd: { try: h(0), ok: h(0) }, clubelo: { try: h(0), ok: h(100), err: 'timeout' }, understat: { try: h(0), err: 'HTML' }, nba: { try: h(0), ok: h(5), err: 'x' } },
+    { fd: { date: h(24 * 9) } }, now);
+  const S = Object.fromEntries(L.map(x => [x.id, x.status]));
+  ok(S.fd === 'stale' && S.clubelo === 'down' && S.understat === 'down' && S.nba === 'warn' && S.fotos === 'pending', `estados de fuentes (${JSON.stringify(S)})`);
+  const seen = {}, a1 = P2.sourceAlerts(L, seen), a2 = P2.sourceAlerts(L, seen);
+  ok(a1.bad.length === 3 && a2.bad.length === 0, 'aviso de fuentes una sola vez');
+  const L2 = L.map(x => x.id === 'clubelo' ? { ...x, status: 'ok' } : x), a3 = P2.sourceAlerts(L2, seen);
+  ok(a3.back.length === 1 && a3.back[0].id === 'clubelo' && !seen.clubelo, 'aviso de fuente recuperada'); }
+
+// ---- cuota del aviso frente al cierre ----
+{ const H = { a: { kickoff: '2026-11-01T20:00:00Z', pick: { code: 'H' }, best: { odds: 1.5 }, close: { H: 1.4, O: 1.6 }, esOdds: { O: [1.7, 'Bwin'] } } };
+  const r = P2.earlyOdds(H, { 'a|H': { t: '2026-11-01T08:00:00Z', odds: 1.54 }, 'a|O': { t: '2026-11-01T08:00:00Z', odds: 1.6 }, 'zz|H': { t: '2026-11-01T08:00:00Z', odds: 2 } });
+  ok(r.n === 2 && r.nClose === 2 && Math.abs(r.vsClose - ((1.54 / 1.4 - 1) + 0) / 2) < 1e-9 && r.nLast === 2, `cuota del aviso (${JSON.stringify(r)})`); }
+
+// ---- revisión mensual ----
+{ const C = P2.cartera([]); const t = P2.monthlyReview({ daily: { cartera: { ...C, from: '2026-11-30' }, vsMarket: { tenis: { n: 116, modelo: 0.641, mercado: 0.64 } }, early: { n: 0 } } }, Date.parse('2026-12-01T09:00:00Z'));
+  ok(/REVISIÓN MENSUAL/.test(t) && /noviembre de 2026/.test(t) && /Seguir en prueba/.test(t) && /30\/11\/2026/.test(t) && /Tenis: empate/.test(t), `revisión mensual (${t.slice(0, 120)})`); }
 // ---- «Para apostar hoy»: cuota 1,30–1,60 de casa española, margen sobre el mercado (más en baloncesto), sin segunda fila, máx. 3 ----
 { const V = (o) => ({ sport: 'futbol', league: 'SP1', home: 'A', away: 'B', kickoff: '2026-12-01T20:00:00Z', pick: { p: 0.75, code: 'H' }, best: { odds: 1.45, book: 'Bet365' }, fair: { H: 1.45 }, ...o });
   ok(P2.isValueBet(V({})), 'valor: 75% contra 69% del mercado a 1,45');

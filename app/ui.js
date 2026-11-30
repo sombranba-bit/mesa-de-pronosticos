@@ -262,6 +262,24 @@ function fbFicha(div, h, a) {
       <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${formTable(h, lastGames(lg, h, 5))}${formTable(a, lastGames(lg, a, 5))}</div></section>
     <section class="block"><h3 class="sect">Enfrentamientos directos</h3>${h2hTable(lg, h, a)}</section>${newsBlock(div, h, a)}`;
 }
+// Pestaña «Fuentes»: una tarjeta por fuente con su estado, para qué sirve, cada cuánto se consulta y lo recientes que son sus datos
+const SRC_ST = { ok: 'Operativa', warn: 'Fallo puntual', down: 'Caída', stale: 'Desfasada', pending: 'Sin datos aún' };
+function srcRender() {
+  const box = $('srcOut'); if (!box) return;
+  if (!SR?.sources?.length) { box.innerHTML = '<p class="verdict">Aún no hay registro de las fuentes: aparece tras la próxima actualización horaria.</p>'; return; }
+  const L = SR.sources, cnt = k => L.filter(x => x.status === k).length, order = { down: 0, stale: 1, warn: 2, pending: 3, ok: 4 };
+  const fdate = t => t ? new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  const fday = t => t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const why = x => x.status === 'down' ? `${x.lastOk ? `No responde desde hace más de ${x.maxH} h` : 'No ha respondido en ninguna consulta registrada'}. El modelo usa lo último que tenía.` : x.status === 'stale' ? 'Responde, pero sus datos no avanzan: puede ser un parón de la competición o que la fuente haya dejado de publicar.' : x.status === 'warn' ? 'Ha fallado en la última consulta; se reintenta cada hora.' : '';
+  box.innerHTML = `<p class="note">${esc(agoTxt(SR.updated))} · se comprueban cada hora.</p>
+    <div class="srcsum" role="status">${['ok', 'warn', 'stale', 'down'].filter(k => cnt(k)).map(k => `<span class="st ${k}">${cnt(k)} ${SRC_ST[k].toLowerCase()}${cnt(k) > 1 && k !== 'warn' ? 's' : ''}</span>`).join('')}</div>
+    <div class="srcgrid">${L.slice().sort((a, b) => order[a.status] - order[b.status]).map(x => `<article class="srccard ${x.status}">
+      <h3>${esc(x.name)}<span class="st ${x.status}">${SRC_ST[x.status]}</span></h3>
+      <p>${esc(x.what)}</p>${why(x) ? `<p class="note">${why(x)}</p>` : ''}
+      <dl><dt>Consulta</dt><dd>${esc(x.freq)}</dd><dt>Última respuesta</dt><dd>${x.lastOk ? `${fdate(x.lastOk)} · ${ago(x.lastOk)}` : 'ninguna registrada'}</dd>
+        ${x.dataDate ? `<dt>Datos hasta</dt><dd>${fday(x.dataDate)}${x.note ? ` · ${esc(x.note)}` : ''}</dd>` : x.note ? `<dt>Nota</dt><dd>${esc(x.note)}</dd>` : ''}</dl>
+      ${x.err ? `<div class="err">Último error: ${esc(x.err)}</div>` : ''}</article>`).join('')}</div>`;
+}
 function ago(iso) {
   const m = (Date.now() - Date.parse(iso)) / 60000; if (!isFinite(m)) return '';
   return m < 60 ? `hace ${Math.max(1, Math.round(m))} min` : m < 48 * 60 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`;
@@ -582,7 +600,7 @@ $('tnFile').addEventListener('change', async e => {
 });
 
 // ============================== PRONÓSTICOS AUTOMÁTICOS ==============================
-let PR = null, PF = null, PL = null;   // PL: fotos de tenistas (Wikipedia)
+let PR = null, PF = null, PL = null, SR = null;   // SR: estado de las fuentes   // PL: fotos de tenistas (Wikipedia)
 const SPORT_NAME = { futbol: 'Fútbol', tenis: 'Tenis', nba: 'NBA', euroliga: 'Euroliga', eurocup: 'EuroCup', acb: 'Liga ACB', lega: 'Lega A', bbl: 'BBL', lnb: 'Betclic Élite', gbl: 'Liga griega', bsl: 'Liga turca' };
 // Apuesta del día y selección recomendada: las elige el proceso automático (pipeline/predict.mjs, dailyPicks)
 function dailyRender() {
@@ -734,6 +752,10 @@ function cartBlock(C) {
     <div class="stats">${statBox(eur(C.final), `banca ahora · empezó con ${eur(C.bank)}`)}${statBox(sgn(C.roi), `rendimiento · ${C.n} apuestas`)}${statBox(C.n ? pct(C.hits / C.n, 0) : '—', `aciertos · esperaba ${C.pAvg != null ? pct(C.pAvg, 0) : '—'}`)}${statBox(C.maxDD ? '−' + pct(C.maxDD, 0) : '0%', 'peor bajada desde un máximo')}</div>
     ${chart}
     <ul class="checks">${(C.checks || []).map(c => `<li class="${c.ok ? 'pos' : 'neg'}">${I(c.ok ? 'check' : 'alert')}<span>${lab[c.k]}</span><b>${val(c)}</b><span class="sr">${c.ok ? 'cumple' : 'no cumple'}</span></li>`).join('')}</ul>
+    ${(() => { const E = PF?.daily?.early; if (!E?.n) return `<p class="note">${I('bell')} Apostar pronto: cada apuesta nueva se avisa por Telegram al aparecer. Cuando se jueguen, aquí se verá si la cuota del aviso era mejor que la del cierre.</p>`;
+      const f = x => x == null ? '—' : (x >= 0 ? '+' : '−') + pct(Math.abs(x), 1);
+      return `<h4 class="sub4">${I('bell')}¿Compensa apostar pronto?</h4><div class="stats">${statBox(f(E.vsClose), `cuota del aviso frente a la de cierre · ${E.nClose} apuestas`)}${statBox(f(E.vsLast), `frente a la última vista antes del partido · ${E.nLast}`)}</div>
+        <p class="note">Positivo: al avisar la cuota era mejor que después, así que conviene apostar en cuanto llega el aviso.</p>`; })()}
     <p class="note">Se para si con ${C.need} apuestas pierde más de un 3 % o coge cuotas más de un 1 % peores que el mercado.${C.past && C.past.n ? ` Referencia (no cuenta): la misma regla aplicada a partidos anteriores daba ${C.past.n} apuestas, ${pct(C.past.hits / C.past.n, 0)} de aciertos y ${sgn(C.past.roi)} de rendimiento.` : ''}</p></section>`;
 }
 // ¿Quién predice mejor, la mesa o las casas? Por deporte, con la misma selección del mismo partido
@@ -1038,6 +1060,7 @@ const HOME_LINKS = [   // [icono, título, texto, destino «pestaña:subpestaña
   ['ball', 'Fútbol', 'Ficha de cualquier partido: mercados, bajas, árbitro, estadísticas y precisión histórica.', 'futbol'],
   ['basket', 'Baloncesto', 'NBA, Euroliga, EuroCup y ligas europeas: ganador, hándicap y puntos.', 'baloncesto'],
   ['tennis', 'Tenis', 'ATP y WTA con Elo por superficie: sets, juegos, tie-breaks y hándicaps.', 'tenis'],
+  ['pulse', 'Fuentes', 'Si cada fuente de datos responde, cada cuánto se consulta y lo recientes que son sus datos.', 'fuentes'],
   ['book', 'Guía', 'Cómo funciona el modelo, de dónde salen los datos y qué se ha probado.', 'guia']];
 function goTo(dest) {
   const [tab, sub, view] = dest.split(':');
@@ -1179,7 +1202,8 @@ function wire() {
 let READY;
 (async () => {
   wire();
-  const [h, hSub] = location.hash.slice(1).split('/'), openSub = () => hSub && document.querySelector(`#sub-${first} button[data-v="${CSS.escape(hSub)}"]`)?.click(), first = ['inicio', 'pronosticos', 'futbol', 'baloncesto', 'tenis', 'guia'].includes(h) ? h : 'inicio', LIGHT = ['inicio', 'pronosticos', 'guia'];
+  const [h, hSub] = location.hash.slice(1).split('/'), openSub = () => hSub && document.querySelector(`#sub-${first} button[data-v="${CSS.escape(hSub)}"]`)?.click(), first = ['inicio', 'pronosticos', 'futbol', 'baloncesto', 'tenis', 'fuentes', 'guia'].includes(h) ? h : 'inicio', LIGHT = ['inicio', 'pronosticos', 'fuentes', 'guia'];
+  fetch('data/sources.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(x => { SR = x; srcRender(); });
   [PR, PF, CE, IJ, NW, OD, CR, PL] = await Promise.all([loadJSON('d-pr', 'data/predictions.json'), loadJSON('d-pf', 'data/performance.json'), loadJSON('d-ce', 'data/clubelo.json'),
     loadJSON('d-ij', 'data/injuries.json'), loadJSON('d-nw', 'data/news.json'), loadJSON('d-od', 'data/odds.json'), loadJSON('d-cr', 'data/crests.json'), loadJSON('d-pl', 'data/players.json')]);
   prRender(); acRender(); odRender(); mbInit(); homeRender();

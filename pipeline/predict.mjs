@@ -501,8 +501,73 @@ export function spanishBest(list, ES = {}) {
   }
   return n;
 }
-export function valueAlerts(all, sent, now = NOW) {   // apuestas de hoy y mañana aún no avisadas; borra avisos de hace más de 3 días
-  for (const [k, v] of Object.entries(sent)) if (now - Date.parse(v.t) > 3 * 864e5) delete sent[k];
+// ¿Compensa apostar pronto? Cuota del momento del aviso frente a la de cierre (football-data) y frente a la última vista antes del partido
+export function earlyOdds(hist, sent) {
+  const o = { n: 0, close: [0, 0], last: [0, 0] };
+  for (const [k, v] of Object.entries(sent || {})) {
+    const i = k.lastIndexOf('|'), e = hist[k.slice(0, i)], code = k.slice(i + 1);
+    if (!e || !(v.odds > 1) || Date.parse(e.kickoff) > NOW) continue;
+    o.n++;
+    const c = e.close?.[code], l = code === e.pick?.code ? e.best?.odds : e.esOdds?.[code]?.[0];
+    if (c > 1) { o.close[0] += v.odds / c - 1; o.close[1]++; }
+    if (l > 1) { o.last[0] += v.odds / l - 1; o.last[1]++; }
+  }
+  return { n: o.n, vsClose: o.close[1] ? o.close[0] / o.close[1] : null, nClose: o.close[1], vsLast: o.last[1] ? o.last[0] / o.last[1] : null, nLast: o.last[1] };
+}
+// Revisión mensual (día 1): cartera de prueba con su veredicto, requisitos, mesa frente al mercado y si compensa apostar pronto
+export function monthlyReview(perf, now = NOW) {
+  const C = perf?.daily?.cartera, V = perf?.daily?.vsMarket || {}, E = perf?.daily?.early, pcs = x => x == null ? '—' : `${x >= 0 ? '+' : '−'}${(Math.abs(x) * 100).toFixed(1).replace('.', ',')}%`;
+  const mes = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', month: 'long', year: 'numeric' }).format(new Date(now - 864e5));
+  if (!C) return null;
+  const V2 = { go: '🟢 <b>Justificado empezar con poco dinero</b> (misma apuesta plana, banca que puedas perder)', stop: '🔴 <b>Parar y revisar</b>: con dinero real perderías', test: '🟡 <b>Seguir en prueba, sin dinero</b>' }[C.state];
+  const req = { n: `${C.need} apuestas con cuota española: ${C.n}`, roi: `Rendimiento ≥ 0: ${pcs(C.roi)}`, clv: `CLV positivo: ${pcs(C.clv)}`, hits: `Aciertos a la altura: ${C.checks?.find(c => c.k === 'hits')?.v == null ? '—' : pcs(C.checks.find(c => c.k === 'hits').v).replace('%', ' pt')}` };
+  const N = { futbol: '⚽ Fútbol', baloncesto: '🏀 Baloncesto', tenis: '🎾 Tenis' };
+  return [`📆 <b>REVISIÓN MENSUAL</b> · ${html(mes)}`,
+    `💶 <b>Cartera de prueba</b> (desde ${C.from ? C.from.split('-').reverse().join('/') : '—'})\nBanca ${String(C.final.toFixed(2)).replace('.', ',')} € de ${C.bank} € · ${C.n} de ${C.need} apuestas${C.n ? ` · aciertos ${pc(C.hits / C.n)} (esperaba ${pc(C.pAvg)})` : ''}\n${V2}`,
+    (C.checks || []).map(c => `${c.ok ? '✅' : '❌'} ${req[c.k]}`).join('\n'),
+    Object.keys(V).length ? `🧠 <b>¿Quién predice mejor?</b>\n` + Object.entries(V).map(([k, v]) => `${N[k] || k}: ${Math.abs(v.mercado - v.modelo) < 0.005 ? 'empate' : v.modelo < v.mercado ? '<b>la mesa</b>' : 'el mercado'} (${v.n} partidos)`).join('\n') : '',
+    E?.n ? `⏱️ <b>Apostar pronto</b>: cuota del aviso ${pcs(E.vsClose)} frente al cierre (${E.nClose} apuestas)` : '',
+    process.env.PAGES_URL ? `🔗 ${process.env.PAGES_URL}#pronosticos/aciertos` : ''].filter(Boolean).join('\n\n');
+}
+// ---------- Estado de las fuentes (pestaña «Fuentes» y avisos) ----------
+// [id, nombre, qué aporta, cada cuánto se consulta, horas máximas sin responder, días máximos de antigüedad de los datos]
+export const SOURCES = [
+  ['fd', 'football-data.co.uk', 'Resultados, estadísticas y cuotas (Bet365, Bwin, William Hill y media del mercado) de más de 20 ligas de fútbol', 'Cada hora · publican 2 veces por semana', 96, 5],
+  ['understat', 'Understat', 'Goles esperados (xG) de las 5 grandes ligas', 'Cada hora', 72],
+  ['clubelo', 'ClubElo', 'Fuerza de los clubes europeos para Champions, Europa League y Conference', 'Cada hora · ratings diarios', 48, 3],
+  ['fdorg', 'football-data.org', 'Horas exactas y resultados recientes de las grandes ligas', 'Cada hora', 24],
+  ['espn_futbol', 'ESPN fútbol', 'Estadísticas de partido, calendario y resultados de competiciones UEFA', 'Cada hora', 24],
+  ['bajas', 'Bajas', 'Lesionados y sancionados (Fantasy Premier y webs de bajas)', 'Cada hora', 48],
+  ['arbitros', 'Árbitros', 'Árbitro de cada partido, para las tarjetas', 'Cada hora', 72],
+  ['nba', 'NBA (ESPN)', 'Resultados y calendario de la NBA', 'Cada hora', 48, 3],
+  ['basket_eu', 'Baloncesto europeo', 'Resultados y calendario de Euroliga, EuroCup y ACB', 'Cada hora', 72, 10],
+  ['espn_tenis', 'ESPN tenis', 'Resultados de tenis y partidos de las próximas 48 h', 'Cada hora', 24, 3],
+  ['tennisdata', 'tennis-data.co.uk', 'Historial de tenis con cuotas de partidos pasados (rating de mercado del Elo)', 'Cada hora · publican cada semana', 240, 21],
+  ['oddsapi', 'The Odds API', 'Cuotas de las casas y precio justo de Pinnacle (fútbol, NBA, tenis)', '2 veces al día · cupo gratuito de 500 al mes', 36, 2],
+  ['oddspapi', 'OddsPapi', 'Cuotas de tenis de torneos que The Odds API no cubre', '2 veces al día · 250 consultas al mes', 36],
+  ['noticias', 'Noticias y redes', 'Titulares de cada equipo (solo informativo)', 'Cada hora', 168],
+  ['fotos', 'Fotos de tenistas', 'Fotos de Wikipedia (solo estética)', 'Cada hora', 168],
+  ['escudos', 'Escudos', 'Escudos de los equipos (solo estética)', 'Cada hora', 168]];
+// Estado: «ok», «warn» (fallo puntual), «down» (lleva más del máximo sin responder), «stale» (responde, pero los datos son viejos), «pending».
+export function sourceStatus(st = {}, probe = {}, now = NOW) {
+  return SOURCES.map(([id, name, what, freq, maxH, dataD]) => {
+    const s = st[id] || {}, pr = probe[id] || {}, okAge = s.ok ? (now - Date.parse(s.ok)) / 36e5 : Infinity, dAge = pr.date ? (now - Date.parse(pr.date)) / 864e5 : null;
+    const status = !s.try ? 'pending' : okAge > maxH ? 'down' : dataD && dAge != null && dAge > dataD ? 'stale' : s.err && Date.parse(s.try) > Date.parse(s.ok || 0) ? 'warn' : 'ok';
+    return { id, name, what, freq, maxH, status, lastOk: s.ok || null, lastTry: s.try || null, err: s.err || null, dataDate: pr.date || null, note: pr.note || null };
+  });
+}
+// Aviso por Telegram al caer o desfasarse una fuente, y al volver; uno por cambio (no repite cada hora)
+export function sourceAlerts(list, seen) {
+  const bad = [], back = [];
+  for (const x of list) {
+    const isBad = x.status === 'down' || x.status === 'stale';
+    if (isBad && seen[x.id] !== x.status) { bad.push(x); seen[x.id] = x.status; }
+    else if (!isBad && x.status !== 'pending' && seen[x.id]) { back.push(x); delete seen[x.id]; }
+  }
+  return { bad, back };
+}
+export function valueAlerts(all, sent, now = NOW) {   // apuestas de hoy y mañana aún no avisadas; los avisos se guardan 45 días (cuota del aviso)
+  for (const [k, v] of Object.entries(sent)) if (now - Date.parse(v.t) > 45 * 864e5) delete sent[k];
   return [0, 1].flatMap(k => dailyPicks(all, slateDay(now + k * 864e5))?.value || []).filter(e => Date.parse(e.kickoff) > now && !sent[`${e.id}|${e.pick.code}`]);
 }
 export function keepBest(m, old) {
@@ -603,16 +668,7 @@ export function digest(matches, perf, day, cfg = {}, sel = null) {
       + (V.length ? V.slice().sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)).map(e => `${head(e)}\n<b>${html(e.home)} – ${html(e.away)}</b>\n${pickLine(e)} · mercado ${pc(e.pick.p - valueGap(e))}`).join('\n\n')
         : 'Hoy ninguna cumple la regla. Mejor no apostar que forzarlo.'));
   }
-  if (!cfg.corto && sel && sel.day === day && sel.mid?.length) {   // corto = el resumen de la mañana: solo lo esencial; /hoy lo da todo
-    const L = sel.mid.filter(e => Date.parse(e.kickoff) > NOW).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
-    if (L.length) S.push(`${SEP}\n🎯 <b>CON CUOTA</b> <i>(cuota justa de 1,45 a 1,82: más premio, más riesgo)</i>\n\n` + L.map(e => `${head(e)}\n<b>${html(e.home)} – ${html(e.away)}</b>\n${pickLine(e)}`).join('\n\n'));
-  }
-  if (sel && sel.day === day && sel.combos?.safe) {
-    const C = (t, c, note) => c ? `<b>${t}</b> · acertarla ${pc(c.p)} · justa ${odds(c.fair)}${c.odds ? ` · mejores cuotas ${odds(c.odds)}` : ''}\n`
-      + c.ids.map(id => sel.picks.concat([sel.bet]).find(e => e.id === id) || matches.find(m => m.id === id)).filter(Boolean)
-        .map(e => `   • ${tag(e)} ${html(e.home)} – ${html(e.away)}: <b>${html(e.pick.label)}</b> ${pc(e.pick.p)}`).join('\n') : `<b>${t}</b>: ${note}`;
-    S.push(`${SEP}\n🎰 <b>COMBINADAS</b> <i>(máx. ${COMBO_MAX} partidos)</i>\n\n${C('🛡️ Segura', sel.combos.safe, 'hoy no hay 2 pronósticos del 65% o más')}`);   // la de valor solo se mide en la web: en Telegram era ruido (0 de 4)
-  }
+  // «Con cuota» y la combinada segura ya no van a Telegram: «Para apostar hoy» cubre esa idea con mejor criterio (siguen en la web)
   if (!cfg.corto && top.length) S.push(`${SEP}\n🔥 <b>MÁS CONFIANZA</b> <i>(${pc(topMin)} o más)</i>\n\n` + top.slice().sort((a, b) => b.pick.p - a.pick.p).slice(0, 10)
     .map(m => `${tag(m)} <code>${when(m)}</code> ${html(m.home)} – ${html(m.away)}\n    ${pickLine(m)}`).join('\n'));
   if (!cfg.corto && cfg.incluir_todos !== false) {
@@ -700,18 +756,17 @@ export function compareRules(done) {
 export function weeklySummary(hist, perf, now = NOW) {
   const all = Object.values(hist), today = slateDay(now), days = [];
   for (let k = 7; k >= 1; k--) days.push(slateDay(now - k * 864e5));
-  let bet = [0, 0], pk = [0, 0], pSum = 0, safe = [0, 0], prof = 0, nOdds = 0;
+  let bet = [0, 0], pk = [0, 0], pSum = 0, prof = 0, nOdds = 0;
   const byId = Object.fromEntries(all.map(e => [e.id, e]));
   for (const day of days) {
     const sel = dailyPicks(all, day); if (!sel) continue;
     if (sel.bet.eval) { bet[1]++; bet[0] += sel.bet.eval.pick.hit; }
     for (const e of sel.picks) if (e.eval) { pk[1]++; pk[0] += e.eval.pick.hit; pSum += e.pick.p; if (e.best?.odds > 1) { nOdds++; prof += e.eval.pick.hit ? e.best.odds - 1 : -1; } }
-    for (const [o, c] of [[safe, sel.combos.safe]]) if (c && c.ids.every(id => byId[id]?.eval)) { o[1]++; o[0] += c.ids.every(id => byId[id].eval.pick.hit); }
   }
   if (!pk[1] && !bet[1]) return null;
   const sm = perf?.daily?.sim, f = d => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(Date.parse(d + 'T12:00:00Z')));
   return [`📅 <b>RESUMEN SEMANAL</b>\n<i>${f(days[0])} – ${f(days[6])}</i>`,
-    `━━━━━━━━━━━━━━━━\n⭐ Apuesta del día: <b>${rateTxt(...bet)}</b>\n🧩 Selección: <b>${rateTxt(...pk)}</b>${pk[1] ? ` · el modelo esperaba ${pc(pSum / pk[1])}` : ''}\n🎰 Combinada segura: ${rateTxt(...safe)}`
+    `━━━━━━━━━━━━━━━━\n⭐ Apuesta del día: <b>${rateTxt(...bet)}</b>\n🧩 Selección: <b>${rateTxt(...pk)}</b>${pk[1] ? ` · el modelo esperaba ${pc(pSum / pk[1])}` : ''}`
       + (nOdds ? `\n💰 Rendimiento a la mejor cuota: <b>${prof >= 0 ? '+' : ''}${(prof / nOdds * 100).toFixed(1).replace('.', ',')}%</b> en ${nOdds} pronósticos` : ''),
     (() => { const rk = betStreak(hist, days[6]); return rk.n >= 2 ? `${rk.hit ? '🔥' : '🧊'} Racha de la apuesta del día: ${rk.n} ${rk.hit ? 'aciertos' : 'fallos'} seguidos` : ''; })(),
     (() => { const C = read(path.join(STATE, 'calib.json'), {}).sports || {}; const a = Object.entries(C).filter(([, v]) => v.c !== 1);
@@ -982,6 +1037,7 @@ async function main() {
   }
   spanishBest(Object.values(hist), ESO);
   const perf = performance(hist);
+  perf.daily.early = earlyOdds(hist, read(path.join(STATE, 'state.json'), {}).valueSent);
   writeHistory(histFile, hist);
   // reajuste semanal (lunes): se recalcula la calibración y se aplica desde la siguiente ejecución
   const wkKey = madridDate(NOW - ((new Date(NOW).getUTCDay() + 6) % 7) * 864e5);
@@ -1013,6 +1069,28 @@ async function main() {
       `${tag(e)} ${html(e.leagueName)} · 🕒 ${new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(e.kickoff))}\n<b>${html(e.home)} – ${html(e.away)}</b>\n🎯 <b>${html(e.pick.label)}</b> · mesa ${pc(e.pick.p)} · mercado ${pc(e.pick.p - valueGap(e))} · 💰 ${odd(e.best.odds)} en ${html(e.best.book)}`).join('\n\n');
     if (await telegram(t)) { for (const e of fresh) st.valueSent[`${e.id}|${e.pick.code}`] = { t: new Date(NOW).toISOString(), odds: e.best.odds }; write(stFile, st); console.log(`aviso de ${fresh.length} apuesta(s) nueva(s)`); }
   }
+  // Estado de las fuentes: respuesta de cada una (data.py, odds.py) + antigüedad de sus datos
+  const dayIso = d => d == null ? null : new Date(d * 864e5).toISOString().slice(0, 10) + 'T12:00:00Z', maxD = a => a?.length ? Math.max(...a) : null;
+  const Od = read(path.join(DATA, 'odds.json'), {}), Ce = read(path.join(DATA, 'clubelo.json'), {}), Nb = read(path.join(DATA, 'nba.json'), {}), El = read(path.join(DATA, 'euroliga.json'), {});
+  let tnOdds = null; if (Tn?.date) for (let k = Tn.date.length - 1; k >= 0; k--) if (Tn.bW?.[k] > 1 || Tn.mW?.[k] > 1) { tnOdds = Tn.date[k]; break; }
+  const probe = { fd: { date: dayIso(maxD(F?.date)), note: 'último resultado' }, clubelo: { date: Ce.date ? Ce.date + 'T12:00:00Z' : null, note: Ce.own ? `ratings propios desde la foto del ${Ce.base}` : 'fecha de los ratings' },
+    nba: { date: dayIso(maxD(Nb.date)), note: 'último resultado' }, basket_eu: { date: dayIso(maxD(El.date)), note: 'último resultado de Euroliga' },
+    espn_tenis: { date: dayIso(maxD(Tn?.date)), note: 'último resultado' }, tennisdata: { date: dayIso(tnOdds), note: 'último partido con cuotas' },
+    oddsapi: { date: Od.updated || null, note: Od.credits_left != null ? `${Math.round(Od.credits_left)} créditos restantes este mes` : null } };
+  const SRCS = sourceStatus(read(path.join(STATE, 'sources_state.json'), {}), probe);
+  write(path.join(DATA, 'sources.json'), { updated: new Date(NOW).toISOString(), sources: SRCS });
+  const { bad, back } = sourceAlerts(SRCS, st.srcSeen ||= {});
+  if (tg.activo !== false && (bad.length || back.length)) {
+    const when = x => x.lastOk ? new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(x.lastOk)) : 'nunca en el registro';
+    const t = [bad.length && `⚠️ <b>FUENTES CON PROBLEMAS</b>\n<i>El modelo sigue, pero con datos menos frescos</i>\n\n` + bad.map(x => `• <b>${html(x.name)}</b> · ${x.status === 'down' ? `sin responder desde ${when(x)}` : `datos de hace ${Math.round((NOW - Date.parse(x.dataDate)) / 864e5)} días`}\n   <i>${html(x.what)}</i>`).join('\n'),
+      back.length && `✅ <b>VUELVEN A FUNCIONAR</b>\n` + back.map(x => `• ${html(x.name)}`).join('\n')].filter(Boolean).join('\n\n');
+    if (await telegram(t)) console.log(`aviso de fuentes: ${bad.length} con problemas, ${back.length} recuperadas`); else { for (const x of bad) delete st.srcSeen[x.id]; }
+  }
+  const month = madridDate(NOW).slice(0, 7);
+  if (tg.activo !== false && madridDate(NOW).slice(8, 10) === '01' && hour >= 9 && st.lastMonthly !== month) {
+    const t = monthlyReview(perf); if (t && await telegram(t)) { st.lastMonthly = month; console.log('revisión mensual enviada'); }
+  }
+  write(stFile, st);
   if (tg.activo === false || !process.env.TELEGRAM_TOKEN) return;
   const slate = slateDay(NOW), save = () => write(stFile, st);
   delete st.porra; delete st.lastPorra; delete st.alerted;   // restos de la porra y de los avisos de valor (ya no existen)
