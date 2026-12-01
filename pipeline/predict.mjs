@@ -1066,7 +1066,7 @@ async function main() {
   if (tg.activo !== false && fresh.length && hour >= 8 && hour <= 23) {
     const odd = x => x.toFixed(2).replace('.', ',');
     const t = `💶 <b>NUEVA APUESTA PARA HOY O MAÑANA</b>\n<i>Regla en prueba, sin dinero: cuota 1,30–1,60 y la mesa por encima del mercado</i>\n\n` + fresh.map(e =>
-      `${tag(e)} ${html(e.leagueName)} · 🕒 ${new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(e.kickoff))}\n<b>${html(e.home)} – ${html(e.away)}</b>\n🎯 <b>${html(e.pick.label)}</b> · mesa ${pc(e.pick.p)} · mercado ${pc(e.pick.p - valueGap(e))} · 💰 ${odd(e.best.odds)} en ${html(e.best.book)}`).join('\n\n');
+      `${tag(e)} ${html(e.leagueName)} · 🕒 ${new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(e.kickoff))}\n<b>${html(e.home)} – ${html(e.away)}</b>\n🎯 <b>${html(e.pick.label)}</b> · mesa ${pc(e.pick.p)} · mercado ${pc(e.pick.p - valueGap(e))} · 💰 ${odd(e.best.odds)} en ${html(e.best.book)}${e.best.src === 'fd' ? ' <i>(cuota de football-data, se publica martes y viernes: compruébala en la casa antes de apostar)</i>' : ''}`).join('\n\n');
     if (await telegram(t)) { for (const e of fresh) st.valueSent[`${e.id}|${e.pick.code}`] = { t: new Date(NOW).toISOString(), odds: e.best.odds }; write(stFile, st); console.log(`aviso de ${fresh.length} apuesta(s) nueva(s)`); }
   }
   // Estado de las fuentes: respuesta de cada una (data.py, odds.py) + antigüedad de sus datos
@@ -1085,10 +1085,6 @@ async function main() {
     const t = [bad.length && `⚠️ <b>FUENTES CON PROBLEMAS</b>\n<i>El modelo sigue, pero con datos menos frescos</i>\n\n` + bad.map(x => `• <b>${html(x.name)}</b> · ${x.status === 'down' ? `sin responder desde ${when(x)}` : `datos de hace ${Math.round((NOW - Date.parse(x.dataDate)) / 864e5)} días`}\n   <i>${html(x.what)}</i>`).join('\n'),
       back.length && `✅ <b>VUELVEN A FUNCIONAR</b>\n` + back.map(x => `• ${html(x.name)}`).join('\n')].filter(Boolean).join('\n\n');
     if (await telegram(t)) console.log(`aviso de fuentes: ${bad.length} con problemas, ${back.length} recuperadas`); else { for (const x of bad) delete st.srcSeen[x.id]; }
-  }
-  const month = madridDate(NOW).slice(0, 7);
-  if (tg.activo !== false && madridDate(NOW).slice(8, 10) === '01' && hour >= 9 && st.lastMonthly !== month) {
-    const t = monthlyReview(perf); if (t && await telegram(t)) { st.lastMonthly = month; console.log('revisión mensual enviada'); }
   }
   write(stFile, st);
   if (tg.activo === false || !process.env.TELEGRAM_TOKEN) return;
@@ -1127,8 +1123,9 @@ async function main() {
   // informe mensual (día 1 desde las 9:00)
   const mKey = madridDate(NOW).slice(0, 7);
   if (tg.mensual !== false && madridDate(NOW).endsWith('-01') && hour >= 9 && st.lastMonthly !== mKey) {
-    const t = monthlyReport(hist, perf);
+    const t = monthlyReport(hist, perf), r = monthlyReview(perf);   // informe de mercados + revisión de la cartera de prueba (una sola marca)
     if (t && await telegram(t)) console.log('informe mensual enviado');
+    if (r && await telegram(r)) console.log('revisión mensual enviada');
     st.lastMonthly = mKey; save();
   }
   // comandos (/hoy, /combinada, ...): se leen los mensajes nuevos y se contesta en el mismo chat

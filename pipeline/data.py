@@ -1578,7 +1578,7 @@ def main():
             fx = old.get(key, [])   # sin calendario nuevo: se mantiene el anterior
         horizon = NOW + dt.timedelta(days=FIXTURE_DAYS)
         uniq = {(f['kickoff'], f['h'], f['a']): f for f in fx}   # sin duplicados
-        fixtures[key] = sorted((f for f in uniq.values() if dt.datetime.fromisoformat(f['kickoff'].replace('Z', '+00:00')) <= horizon), key=lambda f: f['kickoff'])
+        fixtures[key] = sorted((f for f in uniq.values() if NOW - dt.timedelta(hours=6) <= dt.datetime.fromisoformat(f['kickoff'].replace('Z', '+00:00')) <= horizon), key=lambda f: f['kickoff'])   # fuera los ya jugados (se acumulaban si la fuente fallaba)
     for fn in (update_injuries, update_referees, update_fpl, update_sportsgambler):
         try:
             fn(fixtures['football'], FB_ROWS)

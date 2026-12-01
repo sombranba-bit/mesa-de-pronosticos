@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # una ejecución en cola parte de lo último, no del commit de cuando se lanzó
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

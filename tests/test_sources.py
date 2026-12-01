@@ -3,7 +3,7 @@ import sys, pathlib, json, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'pipeline'))
 import sources as S
 S.FILE = pathlib.Path(tempfile.mkdtemp()) / 's.json'
-for m in ['xG EPL 2026: Expecting value', 'ClubElo: timeout', 'tenis http://www.tennis-data.co.uk/x: 403', 'tenis ESPN atp 20261130: 500', 'OddsPapi: 429', 'algo sin fuente']:
+for m in ['xG EPL 2026: Expecting value', 'ClubElo: timeout', 'tenis http://www.tennis-data.co.uk/x: 403', 'tenis ESPN atp 20261130: 500', 'OddsPapi: 429', 'tenis: KeyError', 'algo sin fuente']:
     S.note(m)
 assert set(S.ERR) == {'understat', 'clubelo', 'tennisdata', 'espn_tenis', 'oddspapi'}, S.ERR
 S.save(['fd', 'understat'])

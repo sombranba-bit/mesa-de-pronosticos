@@ -10,7 +10,7 @@ RULES = [(re.compile(p), sid) for p, sid in [
     (r'^football-data\.org', 'fdorg'), (r'^(ESPN fútbol|ESPN resumen|UEFA ESPN|update_soccer_espn)', 'espn_futbol'),
     (r'^(bajas|update_injuries|update_fpl|update_sportsgambler)', 'bajas'), (r'^(árbitros|update_referees)', 'arbitros'),
     (r'^(NBA |ESPN NBA|nba:)', 'nba'), (r'^(baloncesto |Liga ACB|euroliga:|basket:|update_basket_periods)', 'basket_eu'),
-    (r'^tenis https?:', 'tennisdata'), (r'^tenis (ESPN|:)', 'espn_tenis'), (r'^(noticias|redes|Bluesky)', 'noticias'),
+    (r'^tenis https?:', 'tennisdata'), (r'^tenis( ESPN|:)', 'espn_tenis'), (r'^(noticias|redes|Bluesky)', 'noticias'),
     (r'^fotos', 'fotos'), (r'^escudos', 'escudos'), (r'^cuotas', 'oddsapi'), (r'^OddsPapi', 'oddspapi')]]
 ERR = {}
 
