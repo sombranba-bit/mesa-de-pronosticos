@@ -163,8 +163,11 @@ def papi_tennis(out, st, cap=6):
     pred_p = ROOT / 'docs' / 'data' / 'predictions.json'
     if not key or not pred_p.exists():
         return 0
-    daily = json.loads(pred_p.read_text()).get('daily') or {}
+    pred = json.loads(pred_p.read_text()); daily = pred.get('daily') or {}
     sel = [daily.get('bet')] + (daily.get('value') or []) + (daily.get('picks') or []) + (daily.get('mid') or []) + [l for c in (daily.get('combos') or {}).values() if c for l in c.get('legs', [])]
+    # y los partidos de tenis cuya cuota justa caería en 1,30–1,60 (62–77 %): los únicos que pueden pasar la regla de apuestas
+    sel += sorted((m for m in pred.get('matches') or [] if m.get('sport') == 'tenis' and 0.62 <= (m.get('pick') or {}).get('p', 0) <= 0.77),
+                  key=lambda m: abs(m['pick']['p'] - 0.70))
     have = lambda m: any(same_team(m['home'], b['home']) and same_team(m['away'], b['away']) or same_team(m['home'], b['away']) and same_team(m['away'], b['home']) for b in out['best'])
     want = {m['id']: m for m in sel if m and m.get('sport') == 'tenis' and not m.get('best') and not have(m)
             and NOW < dt.datetime.fromisoformat(m['kickoff'].replace('Z', '+00:00')) <= NOW + dt.timedelta(hours=30)}
@@ -234,7 +237,8 @@ def main():
     sel = [daily.get('bet')] + (daily.get('value') or []) + (daily.get('picks') or []) + [l for c in (daily.get('combos') or {}).values() if c for l in c.get('legs', [])]
     prio = [k for e in sel if e for k in (LEAGUE_KEYS.get(e.get('league')) or ([x['key'] for x in act_list if x['key'].startswith(f"tennis_{e['league']}_")] if e.get('sport') == 'tenis' else []))]
     tennis = [x['key'] for x in act_list if x['key'].startswith(('tennis_atp_', 'tennis_wta_'))]   # torneos de tenis en juego (1 crédito cada uno)
-    order = list(dict.fromkeys([k for k in prio if k in active] + [s for s in SPORTS if s in active] + tennis))
+    # tras la selección: baloncesto y tenis antes que el resto del fútbol, que ya trae cuotas españolas de football-data
+    order = list(dict.fromkeys([k for k in prio if k in active] + [s for s in SPORTS if s in active and not s.startswith('soccer_')] + tennis + [s for s in SPORTS if s in active]))
     for sp in order:
         try:
             ev = requests.get(f'{API}/sports/{sp}/events', params={'apiKey': key}, timeout=60).json()

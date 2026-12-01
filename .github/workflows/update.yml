@@ -26,8 +26,10 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Descargar resultados, calendario y bajas
         env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
+          # API-Football/API-Sports desactivadas: el plan gratuito solo da las temporadas 2022-2024 («Free plans do not have
+          # access to this season»). Bajas: Sportsgambler y Fantasy Premier; árbitros: football-data.org. Para reactivar, descomentar:
+          # API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          # API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
         run: python pipeline/data.py $([ "$(date -u +%H)" = "04" ] && echo --full)
       - name: Revisar cuotas (opcional)
