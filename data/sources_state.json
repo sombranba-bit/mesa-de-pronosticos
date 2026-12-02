@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "understat": {
-  "try": "2026-12-02T05:01:51Z",
+  "try": "2026-12-02T06:04:17Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-02T05:01:51Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-02 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x79eaa0",
+  "try": "2026-12-02T06:04:17Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-02 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7d0740",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "espn_futbol": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "bajas": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "arbitros": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "nba": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "basket_eu": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "tennisdata": {
-  "try": "2026-12-02T05:01:51Z",
+  "try": "2026-12-02T06:04:17Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "noticias": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T05:01:51Z",
+  "err": "noticias Brighton: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Brighton%22%20%28injury%20OR%20injured%20OR%20%22ruled%20out%22%20OR%20suspended%20OR%20suspensi",
+  "nerr": 1
  },
  "fotos": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "escudos": {
-  "try": "2026-12-02T05:01:51Z",
-  "ok": "2026-12-02T05:01:51Z"
+  "try": "2026-12-02T06:04:17Z",
+  "ok": "2026-12-02T06:04:17Z"
  },
  "oddsapi": {
   "try": "2026-12-01T16:01:54Z",
