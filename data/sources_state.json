@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "understat": {
-  "try": "2026-12-20T11:01:56Z",
+  "try": "2026-12-20T12:05:53Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-20T11:01:56Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-20 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f3f36",
+  "try": "2026-12-20T12:05:53Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-20 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fbd5b",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "espn_futbol": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "bajas": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "arbitros": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "nba": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "basket_eu": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "tennisdata": {
-  "try": "2026-12-20T11:01:56Z",
+  "try": "2026-12-20T12:05:53Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "noticias": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T11:01:56Z",
+  "err": "noticias Genclerbirligi: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Genclerbirligi%22%20%28sakatl%C4%B1k%20OR%20sakat%20OR%20cezal%C4%B1%20OR%20kadro%20OR%20k",
+  "nerr": 1
  },
  "fotos": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "escudos": {
-  "try": "2026-12-20T11:01:56Z",
-  "ok": "2026-12-20T11:01:56Z"
+  "try": "2026-12-20T12:05:53Z",
+  "ok": "2026-12-20T12:05:53Z"
  },
  "oddsapi": {
   "try": "2026-12-20T08:02:38Z",
