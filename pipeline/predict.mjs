@@ -292,10 +292,11 @@ export const SEL_MIN = 0.65, SEL_MAX = 5, SIM_N = 300;
 // «Con cuota»: pronósticos entre el 55% y el 69% (cuota justa de 1,45 a 1,82), para quien prefiere cuotas más altas.
 // En la validación (fútbol 2024-26) rinden parecido a los muy probables: más premio por acierto, más fallos.
 export const ODDS_PMIN = 0.55, ODDS_PMAX = 0.69;
-// Apuestas del día (regla CONGELADA el 30-11-2026: no tocar los números; si no funciona, regla nueva y cuenta desde cero):
-// cualquier salida del 1X2 o de más/menos 2,5 (fútbol) o el ganador (tenis, baloncesto), cuota de casa española entre 1,30 y 1,60, la mesa al menos 4 puntos por encima del mercado sin margen (6 en baloncesto,
-// donde el mercado suele tener razón cuando discrepan), sin ligas de segunda fila, como mucho 3 al día, una por partido.
-export const VALUE = { from: '2026-11-30', min: 1.30, max: 1.60, edge: 0.04, edgeBk: 0.06, perDay: 3 };
+// Apuestas del día, regla v2 CONGELADA el 21-12-2026 (no tocar los números; si no funciona, regla nueva y cuenta desde cero).
+// v1 (30-11, 4 y 6 puntos) solo dio 1 apuesta en 3 semanas. v2: cualquier salida del 1X2 o de más/menos 2,5 (fútbol) o el ganador
+// (tenis, baloncesto), cuota de casa española entre 1,30 y 1,60, la mesa al menos 3 puntos por encima del mercado sin margen (5 en
+// baloncesto, donde el mercado suele tener razón cuando discrepan), sin ligas de segunda fila, como mucho 3 al día, una por partido.
+export const VALUE = { from: '2026-12-21', min: 1.30, max: 1.60, edge: 0.03, edgeBk: 0.05, perDay: 3 };
 export const SECOND_TIER = ['E2', 'E3', 'EC', 'SC2', 'SC3', 'SP2', 'E1', 'I2', 'D2', 'F2', 'SC1'];
 export function valueGap(e) {   // puntos de probabilidad que la mesa ve por encima del mercado sin margen (null si no hay mercado)
   const f = mkt(e); return f > 1 ? e.pick.p - 1 / f : null;
@@ -313,8 +314,10 @@ export function valueCands(e) {
   const c = [e];
   if (e.sport === 'futbol' && e.esOdds) for (const [k, b] of Object.entries(e.esOdds)) {
     if (k === e.pick?.code || !ALT[k]) continue;
-    const p = k === 'O' ? e.o25 : k === 'U' ? (e.o25 == null ? null : 1 - e.o25) : e[k];
-    if (!(p > 0 && p < 1)) continue;
+    const raw = k === 'O' ? e.o25 : k === 'U' ? (e.o25 == null ? null : 1 - e.o25) : e[k];
+    if (!(raw > 0 && raw < 1)) continue;
+    // misma mezcla con el mercado que el pronóstico principal: sin ella, el modelo solo (peor que el mercado en fútbol) fabricaba «valor»
+    const w = e.blendW ?? (e.pickRaw != null ? BLEND_NOW[SPORT_G(e)]?.w : null), p = w != null && w < 1 && e.fair?.[k] > 1 ? blendP(raw, 1 / e.fair[k], w) : raw;
     const { eval: ev0, ...rest } = e, v = { ...rest, pick: { market: ALT[k][0], label: ALT[k][1](e), p, code: k }, best: { odds: b[0], book: b[1], src: 'fd' }, alt: true };
     if (ev0 && e.result?.hg != null) v.eval = { pick: { p, hit: altHit(k, e.result) } };
     c.push(v);
@@ -834,12 +837,14 @@ export function fitBlend(hist, now = NOW) {
   }
   return out;
 }
+let BLEND_NOW = {};   // pesos de la calibración vigente (para entradas antiguas sin blendW)
 export function applyBlend(matches, blend = {}) {
+  BLEND_NOW = blend;
   let n = 0;
   for (const m of matches) {
     const w = blend[SPORT_G(m)]?.w, f = mkt(m);
     if (w == null || w === 1 || !(f > 1)) continue;
-    m.pickRaw = m.pick.p;   // probabilidad del modelo sin mezclar: el siguiente ajuste se calcula sobre ella
+    m.pickRaw = m.pick.p; m.blendW = w;   // probabilidad del modelo sin mezclar (el siguiente ajuste se calcula sobre ella) y peso usado
     m.pick = { ...m.pick, p: blendP(m.pick.p, 1 / f, w) }; n++;
   }
   return n;

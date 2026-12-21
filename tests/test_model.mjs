@@ -170,6 +170,8 @@ ok(nb === 2 && MB[0].best.odds === 1.9 && MB[1].best.book === 'Codere', `mejor c
   const C = P2.valueCands(e), o = C.find(v => v.pick.code === 'O');
   ok(C.length === 3 && o.pick.label === 'Más de 2,5 goles' && o.best.odds === 1.5 && o.eval.pick.hit === true && P2.isValueBet(o) && !P2.isValueBet(C[0]), `candidatas de goles (${C.map(v => v.pick.code)})`);
   const d = P2.dailyPicks([e], '2026-12-01'); ok(d.value.length === 1 && d.value[0].pick.code === 'O', 'valor: elige la salida de goles');
+  const eW = { ...e, blendW: 0 }, oW = P2.valueCands(eW).find(v => v.pick.code === 'O');
+  ok(Math.abs(oW.pick.p - 1 / 1.55) < 1e-9 && !P2.isValueBet(oW), `con peso 0 (fútbol) la salida alternativa es el mercado: sin «valor» falso (${oW.pick.p})`);
   const sent = {}; ok(P2.valueAlerts([e], sent, Date.parse('2026-12-01T10:00:00Z')).length === 1, 'aviso temprano de apuesta nueva');
   sent['f1|O'] = { t: '2026-12-01T09:00:00Z' }; ok(P2.valueAlerts([e], sent, Date.parse('2026-12-01T10:00:00Z')).length === 0, 'no repite el aviso'); }
 // ---- tenis: cuotas guardadas rellenan partidos sin cuotas ----
@@ -202,7 +204,7 @@ ok(nb === 2 && MB[0].best.odds === 1.9 && MB[1].best.book === 'Codere', `mejor c
   ok(!P2.isValueBet(V({ best: { odds: 1.2, book: 'Bet365' }, fair: { H: 1.5 } })), 'valor: cuota baja no compensa');
   ok(!P2.isValueBet(V({ best: { odds: 1.45, book: '1xBet' } })), 'valor: casa sin licencia española');
   ok(!P2.isValueBet(V({ league: 'E2' })), 'valor: fuera ligas de segunda fila');
-  ok(!P2.isValueBet(V({ sport: 'nba', pick: { p: 0.73, code: 'H' } })) && P2.isValueBet(V({ sport: 'nba', pick: { p: 0.76, code: 'H' } })), 'valor: baloncesto pide 6 puntos');
+  ok(!P2.isValueBet(V({ sport: 'nba', pick: { p: 0.72, code: 'H' } })) && P2.isValueBet(V({ sport: 'nba', pick: { p: 0.745, code: 'H' } })), 'valor: baloncesto pide 5 puntos');
   ok(!P2.isValueBet(V({ fair: undefined, cons: undefined })), 'valor: sin precio de mercado no se apuesta');
   const L = [0.7, 0.72, 0.74, 0.76, 0.78].map((p, i) => V({ id: 'x' + i, home: 'H' + i, pick: { p, code: 'H' } }));
   const d = P2.dailyPicks(L, '2026-12-01');
