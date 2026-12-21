@@ -211,6 +211,7 @@ def papi_tennis(out, st, cap=6):
     st.setdefault('papi', {})[day_] = used
     st['papi'] = {k: v for k, v in st['papi'].items() if k >= (NOW.date() - dt.timedelta(days=40)).isoformat()}
     print(f'OddsPapi: {got} partidos de tenis con cuota ({used} consultas hoy)')
+    SRC.save(['oddspapi'])   # se apunta aquí: solo cuando de verdad se ha consultado
     return got
 
 
@@ -224,7 +225,7 @@ def main():
     if madrid_h < 9 or st.get('oddsSlot') == slot:
         return
     import atexit   # al terminar (también si sale antes por un error) se apunta el estado de las fuentes de cuotas
-    atexit.register(SRC.save, ['oddsapi'] + (['oddspapi'] if os.environ.get('ODDSPAPI_KEY') else []))
+    atexit.register(SRC.save, ['oddsapi'])
     try:
         act_list = requests.get(f'{API}/sports', params={'apiKey': key}, timeout=60).json(); active = {s['key'] for s in act_list}
     except Exception as e:

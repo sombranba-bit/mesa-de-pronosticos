@@ -544,7 +544,7 @@ export const SOURCES = [
   ['espn_tenis', 'ESPN tenis', 'Resultados de tenis y partidos de las próximas 48 h', 'Cada hora', 24, 3],
   ['tennisdata', 'tennis-data.co.uk', 'Historial de tenis con cuotas de partidos pasados (rating de mercado del Elo)', 'Cada hora · publican cada semana', 240, 21],
   ['oddsapi', 'The Odds API', 'Cuotas de las casas y precio justo de Pinnacle (fútbol, NBA, tenis)', '2 veces al día · cupo gratuito de 500 al mes', 36, 2],
-  ['oddspapi', 'OddsPapi', 'Cuotas de tenis de torneos que The Odds API no cubre', '2 veces al día · 250 consultas al mes', 36],
+  ['oddspapi', 'OddsPapi', 'Cuotas de tenis de torneos que The Odds API no cubre', 'Solo si hay partidos de tenis candidatos · 250 consultas al mes', 72],
   ['noticias', 'Noticias y redes', 'Titulares de cada equipo (solo informativo)', 'Cada hora', 168],
   ['fotos', 'Fotos de tenistas', 'Fotos de Wikipedia (solo estética)', 'Cada hora', 168],
   ['escudos', 'Escudos', 'Escudos de los equipos (solo estética)', 'Cada hora', 168]];
