@@ -1,7 +1,8 @@
 """Mejor cuota por resultado: ignora la cuota anómala y guarda la casa."""
 import sys, pathlib, datetime as dt
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'pipeline'))
-import odds as O
+import odds as O, tempfile as _t
+O.SRC.FILE = pathlib.Path(_t.mkdtemp()) / "s.json"   # que la prueba no toque data/sources_state.json
 t = (O.NOW - dt.timedelta(minutes=2)).isoformat()
 bk = lambda name, h, d, a, o, u: {'key': name.lower(), 'title': name, 'last_update': t, 'markets': [
     {'key': 'h2h', 'outcomes': [{'name': 'Real Madrid', 'price': h}, {'name': 'Draw', 'price': d}, {'name': 'Barcelona', 'price': a}]},
