@@ -1,64 +1,62 @@
 {
  "fd": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "understat": {
-  "try": "2026-12-22T12:04:30Z",
+  "try": "2026-12-22T13:02:28Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-22T12:04:30Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-22 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f5a26",
+  "try": "2026-12-22T13:02:28Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-22 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f6370",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "espn_futbol": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "bajas": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "arbitros": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "nba": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "basket_eu": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "tennisdata": {
-  "try": "2026-12-22T12:04:30Z",
+  "try": "2026-12-22T13:02:28Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "noticias": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T11:54:09Z",
-  "err": "noticias Sp Braga: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Sp%20Braga%22%20%28les%C3%A3o%20OR%20lesionado%20OR%20castigado%20OR%20suspenso%20OR%20d%C3%BAvi",
-  "nerr": 1
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "fotos": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "escudos": {
-  "try": "2026-12-22T12:04:30Z",
-  "ok": "2026-12-22T12:04:30Z"
+  "try": "2026-12-22T13:02:28Z",
+  "ok": "2026-12-22T13:02:28Z"
  },
  "oddsapi": {
   "try": "2026-12-22T08:02:47Z",
