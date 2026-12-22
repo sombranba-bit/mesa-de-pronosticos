@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "understat": {
-  "try": "2026-12-21T23:10:50Z",
+  "try": "2026-12-22T00:05:12Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-21T23:10:50Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-21 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f4c11",
+  "try": "2026-12-22T00:05:12Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-22 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f703e",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "espn_futbol": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "bajas": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "arbitros": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "nba": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "basket_eu": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "tennisdata": {
-  "try": "2026-12-21T23:10:50Z",
+  "try": "2026-12-22T00:05:12Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "noticias": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-21T23:10:50Z",
+  "err": "noticias Benfica: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Benfica%22%20%28les%C3%A3o%20OR%20lesionado%20OR%20castigado%20OR%20suspenso%20OR%20d%C3%BAvida%2",
+  "nerr": 1
  },
  "fotos": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "escudos": {
-  "try": "2026-12-21T23:10:50Z",
-  "ok": "2026-12-21T23:10:50Z"
+  "try": "2026-12-22T00:05:12Z",
+  "ok": "2026-12-22T00:05:12Z"
  },
  "oddsapi": {
   "try": "2026-12-21T16:02:03Z",
