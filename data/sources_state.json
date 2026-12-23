@@ -1,62 +1,62 @@
 {
  "fd": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "understat": {
-  "try": "2026-12-23T07:02:14Z",
+  "try": "2026-12-23T07:28:48Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-23T07:02:14Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-23 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7faf23",
+  "try": "2026-12-23T07:28:48Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-23 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f88d9",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "espn_futbol": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "bajas": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "arbitros": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "nba": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "basket_eu": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "tennisdata": {
-  "try": "2026-12-23T07:02:14Z",
+  "try": "2026-12-23T07:28:48Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "noticias": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "fotos": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "escudos": {
-  "try": "2026-12-23T07:02:14Z",
-  "ok": "2026-12-23T07:02:14Z"
+  "try": "2026-12-23T07:28:48Z",
+  "ok": "2026-12-23T07:28:48Z"
  },
  "oddsapi": {
   "try": "2026-12-22T16:02:33Z",
