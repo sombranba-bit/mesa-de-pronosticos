@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "understat": {
-  "try": "2026-12-28T23:02:15Z",
+  "try": "2026-12-29T00:04:56Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-28T23:02:15Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-28 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fc60b",
+  "try": "2026-12-29T00:04:56Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-29 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fb012",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-28T23:02:15Z",
+  "err": "football-data.org BL1: 500 Server Error:  for url: https://api.football-data.org/v4/competitions/BL1/matches?season=2026",
+  "nerr": 1
  },
  "espn_futbol": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "bajas": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "arbitros": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "nba": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "basket_eu": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "tennisdata": {
-  "try": "2026-12-28T23:02:15Z",
+  "try": "2026-12-29T00:04:56Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "noticias": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "fotos": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "escudos": {
-  "try": "2026-12-28T23:02:15Z",
-  "ok": "2026-12-28T23:02:15Z"
+  "try": "2026-12-29T00:04:56Z",
+  "ok": "2026-12-29T00:04:56Z"
  },
  "oddsapi": {
   "try": "2026-12-28T16:02:07Z",
