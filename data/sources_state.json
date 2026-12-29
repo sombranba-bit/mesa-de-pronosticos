@@ -1,64 +1,62 @@
 {
  "fd": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "understat": {
-  "try": "2026-12-29T21:06:06Z",
+  "try": "2026-12-29T22:02:13Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-29T21:06:06Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-29 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fbbbd",
+  "try": "2026-12-29T22:02:13Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-29 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f8649",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "espn_futbol": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "bajas": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "arbitros": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "nba": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "basket_eu": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "tennisdata": {
-  "try": "2026-12-29T21:06:06Z",
+  "try": "2026-12-29T22:02:13Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 2
  },
  "espn_tenis": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "noticias": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T20:54:08Z",
-  "err": "noticias Boston Utd: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Boston%20Utd%22%20%28injury%20OR%20injured%20OR%20%22ruled%20out%22%20OR%20suspended%20OR%20su",
-  "nerr": 1
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "fotos": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "escudos": {
-  "try": "2026-12-29T21:06:06Z",
-  "ok": "2026-12-29T21:06:06Z"
+  "try": "2026-12-29T22:02:13Z",
+  "ok": "2026-12-29T22:02:13Z"
  },
  "oddsapi": {
   "try": "2026-12-29T16:02:36Z",
