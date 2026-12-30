@@ -1,62 +1,62 @@
 {
  "fd": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "understat": {
-  "try": "2026-12-30T03:05:18Z",
-  "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
-  "nerr": 5
+  "try": "2026-12-30T04:05:55Z",
+  "err": "xG La_liga 2019: Expecting value: line 1 column 1 (char 0)",
+  "nerr": 40
  },
  "clubelo": {
-  "try": "2026-12-30T03:05:18Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-30 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fe540",
+  "try": "2026-12-30T04:05:55Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-30 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fdf7a",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "espn_futbol": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "bajas": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "arbitros": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "nba": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "basket_eu": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "tennisdata": {
-  "try": "2026-12-30T03:05:18Z",
-  "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
-  "nerr": 2
+  "try": "2026-12-30T04:05:55Z",
+  "err": "tenis http://www.tennis-data.co.uk/2019/2019.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2019/2019.xlsx",
+  "nerr": 16
  },
  "espn_tenis": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "noticias": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "fotos": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "escudos": {
-  "try": "2026-12-30T03:05:18Z",
-  "ok": "2026-12-30T03:05:18Z"
+  "try": "2026-12-30T04:05:55Z",
+  "ok": "2026-12-30T04:05:55Z"
  },
  "oddsapi": {
   "try": "2026-12-29T16:02:36Z",
