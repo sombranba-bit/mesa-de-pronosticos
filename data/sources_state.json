@@ -1,68 +1,66 @@
 {
  "fd": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "understat": {
-  "try": "2027-01-01T15:05:27Z",
+  "try": "2027-01-01T16:02:00Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2027-01-01T15:05:27Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f4bca",
+  "try": "2027-01-01T16:02:00Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f48dd",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "espn_futbol": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "bajas": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "arbitros": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "nba": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "basket_eu": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "tennisdata": {
-  "try": "2027-01-01T15:05:27Z",
+  "try": "2027-01-01T16:02:00Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 6
  },
  "espn_tenis": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "noticias": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T14:02:08Z",
-  "err": "noticias Crewe: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Crewe%22%20%28injury%20OR%20injured%20OR%20%22ruled%20out%22%20OR%20suspended%20OR%20suspension%20O",
-  "nerr": 1
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "fotos": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "escudos": {
-  "try": "2027-01-01T15:05:27Z",
-  "ok": "2027-01-01T15:05:27Z"
+  "try": "2027-01-01T16:02:00Z",
+  "ok": "2027-01-01T16:02:00Z"
  },
  "oddsapi": {
-  "try": "2027-01-01T08:01:59Z",
-  "ok": "2027-01-01T08:01:59Z"
+  "try": "2027-01-01T16:02:03Z",
+  "ok": "2027-01-01T16:02:03Z"
  },
  "oddspapi": {
   "try": "2026-12-21T10:02:14Z",
