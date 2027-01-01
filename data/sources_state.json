@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "understat": {
-  "try": "2026-12-31T23:02:18Z",
+  "try": "2027-01-01T00:05:38Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2026-12-31T23:02:18Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2026-12-31 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fdf3d",
+  "try": "2027-01-01T00:05:38Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fd6ed",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "espn_futbol": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "bajas": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "arbitros": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "nba": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "basket_eu": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "tennisdata": {
-  "try": "2026-12-31T23:02:18Z",
+  "try": "2027-01-01T00:05:38Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
-  "nerr": 2
+  "nerr": 6
  },
  "espn_tenis": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "noticias": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2026-12-31T23:02:18Z",
+  "err": "noticias Norwich: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Norwich%22%20%28injury%20OR%20injured%20OR%20%22ruled%20out%22%20OR%20suspended%20OR%20suspension",
+  "nerr": 1
  },
  "fotos": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "escudos": {
-  "try": "2026-12-31T23:02:18Z",
-  "ok": "2026-12-31T23:02:18Z"
+  "try": "2027-01-01T00:05:38Z",
+  "ok": "2027-01-01T00:05:38Z"
  },
  "oddsapi": {
   "try": "2026-12-31T16:02:10Z",
