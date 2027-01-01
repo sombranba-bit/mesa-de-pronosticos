@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "understat": {
-  "try": "2027-01-01T17:02:07Z",
+  "try": "2027-01-01T18:06:11Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2027-01-01T17:02:07Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f96f6",
+  "try": "2027-01-01T18:06:11Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f63b4",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "espn_futbol": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "bajas": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "arbitros": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "nba": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "basket_eu": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "tennisdata": {
-  "try": "2027-01-01T17:02:07Z",
+  "try": "2027-01-01T18:06:11Z",
   "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 6
  },
  "espn_tenis": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "noticias": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T17:02:07Z",
+  "err": "noticias Stevenage: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Stevenage%22%20%28injury%20OR%20injured%20OR%20%22ruled%20out%22%20OR%20suspended%20OR%20suspen",
+  "nerr": 3
  },
  "fotos": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "escudos": {
-  "try": "2027-01-01T17:02:07Z",
-  "ok": "2027-01-01T17:02:07Z"
+  "try": "2027-01-01T18:06:11Z",
+  "ok": "2027-01-01T18:06:11Z"
  },
  "oddsapi": {
   "try": "2027-01-01T16:02:03Z",
