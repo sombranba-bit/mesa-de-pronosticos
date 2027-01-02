@@ -1,62 +1,64 @@
 {
  "fd": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "understat": {
-  "try": "2027-01-02T11:02:00Z",
+  "try": "2027-01-02T12:05:59Z",
   "err": "xG La_liga 2026: Expecting value: line 1 column 1 (char 0)",
   "nerr": 5
  },
  "clubelo": {
-  "try": "2027-01-02T11:02:00Z",
-  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-02 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7f4f20",
+  "try": "2027-01-02T12:05:59Z",
+  "err": "ClubElo: HTTPSConnectionPool(host='api.clubelo.com', port=443): Max retries exceeded with url: /2027-01-02 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.clubelo.com', port=443) at 0x7fc73c",
   "nerr": 1
  },
  "fdorg": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "espn_futbol": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "bajas": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "arbitros": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "nba": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "basket_eu": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "tennisdata": {
-  "try": "2027-01-02T11:02:00Z",
-  "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 404 Client Error: Not Found for url: https://www.tennis-data.co.uk/2026/2026.xlsx",
+  "try": "2027-01-02T12:05:59Z",
+  "err": "tenis http://www.tennis-data.co.uk/2026/2026.xlsx: 403 Client Error: Forbidden for url: http://www.tennis-data.co.uk/2026/2026.xlsx",
   "nerr": 6
  },
  "espn_tenis": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "noticias": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T11:02:00Z",
+  "err": "noticias Dundee: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22Dundee%22%20%28injury%20OR%20injured%20OR%20%22ruled%20out%22%20OR%20suspended%20OR%20suspension%2",
+  "nerr": 2
  },
  "fotos": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "escudos": {
-  "try": "2027-01-02T11:02:00Z",
-  "ok": "2027-01-02T11:02:00Z"
+  "try": "2027-01-02T12:05:59Z",
+  "ok": "2027-01-02T12:05:59Z"
  },
  "oddsapi": {
   "try": "2027-01-02T08:01:59Z",
